@@ -1,0 +1,26 @@
+# Core analysis
+pandas
+numpy
+scipy
+scikit-learn
+statsmodels
+matplotlib
+jupyterlab
+python-dotenv
+requests
+
+# Geospatial
+geopandas
+shapely
+rasterio
+rasterstats
+
+# Night-time lights
+blackmarblepy
+h5py
+
+# Climate data helpers
+xarray
+netCDF4
+
+# PyClimExtract is installed from GitHub (see README, step 2)

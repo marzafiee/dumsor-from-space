@@ -1,0 +1,26 @@
+# Secrets
+.env
+
+# Environments
+.venv/
+venv/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Large raw satellite files (re-download with scripts/)
+data/raw/blackmarble_snpp/*
+data/raw/blackmarble_noaa20/*
+!data/raw/blackmarble_snpp/.gitkeep
+!data/raw/blackmarble_noaa20/.gitkeep
+*.h5
+*.tif
+
+# Uncomment if GridWatch terms do not allow sharing raw data
+# data/raw/gridwatch/*
+
+# OS
+.DS_Store
+Thumbs.db
