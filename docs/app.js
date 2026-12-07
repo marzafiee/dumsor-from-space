@@ -72,7 +72,7 @@ function ghana(svg, W, H, pad, dimAmt, opts = {}) {
     el(grp, "circle", { cx: x, cy: y, r: Math.max(1.1, r / 9), fill: "#fff3d0", opacity: Math.max(.15, k) });
     el(grp, "circle", { cx: x, cy: y, r: Math.max(10, r * .6), fill: "transparent" });
     if (opts.labels && (c.median_ntl > 8 || ["Tamale", "Bolgatanga", "Wa", "Ho", "Sunyani"].includes(c.city)))
-      el(svg, "text", { x: x + r * .45 + 6, y: y + 4, fill: "#8a857b", "font-size": 13, "font-style": "italic" }, c.city);
+      el(svg, "text", { x: x + r * .45 + 6, y: y + 4, fill: "#c2bcaf", "font-size": 13, "font-style": "italic" }, c.city);
     if (opts.labels) {
       grp.style.cursor = "pointer";
       grp.addEventListener("mousemove", ev => showTip(ev, `<b>${c.city}</b> <i>· ${c.region}</i><br>Typical light: ${c.median_ntl} nW<br>Clear nights: ${c.clear_nights}<br>After heavy rain: <span class="hl">${fmt(c.effect)}%</span>${c.dim_town ? "<br><i>Faint town: treat with care</i>" : ""}`));
@@ -117,18 +117,18 @@ function selectCity(city) {
   const X = i => L + i / (n - 1) * (W - L - 8), Y = v => T + (1 - (Math.max(-45, Math.min(45, v)) + 45) / 90) * (B - T);
   const i24 = a.date.indexOf("2024-01-01"), i24e = a.date.indexOf("2024-07-31");
   if (i24 > 0) { el(s, "rect", { x: X(i24), y: T, width: X(i24e > 0 ? i24e : n - 1) - X(i24), height: B - T, fill: "#f3c46b", opacity: .06 });
-    el(s, "text", { x: X(i24) + 6, y: T + 14, fill: "#8a857b", "font-size": 12, "font-style": "italic" }, "2024 outage peak");
+    el(s, "text", { x: X(i24) + 6, y: T + 14, fill: "#c2bcaf", "font-size": 12, "font-style": "italic" }, "2024 outage peak");
     el(s, "line", { x1: X(i24), x2: X(i24), y1: T, y2: B, stroke: "#4d4943", "stroke-dasharray": "2 3" });
-    el(s, "text", { x: X(i24) - 6, y: T + 14, fill: "#5e5a53", "font-size": 11, "text-anchor": "end" }, "train ← | → test"); }
+    el(s, "text", { x: X(i24) - 6, y: T + 14, fill: "#a39d92", "font-size": 11, "text-anchor": "end" }, "train ← | → test"); }
   [-30, 0, 30].forEach(v => { el(s, "line", { x1: L, x2: W - 8, y1: Y(v), y2: Y(v), stroke: "#262422", "stroke-dasharray": v ? "2 4" : "" });
-    el(s, "text", { x: L - 8, y: Y(v) + 4, fill: "#5e5a53", "font-size": 11, "text-anchor": "end" }, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%"); });
+    el(s, "text", { x: L - 8, y: Y(v) + 4, fill: "#a39d92", "font-size": 11, "text-anchor": "end" }, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%"); });
   a.anom.forEach((v, i) => { if (v != null) el(s, "circle", { cx: X(i), cy: Y(v), r: 1, fill: "#8a857b", opacity: .4 }); });
   const sm = a.anom.map((_, i) => { const w = a.anom.slice(Math.max(0, i - 7), i + 8).filter(x => x != null); return w.length >= 3 ? mean(w) : null; });
   let d = ""; sm.forEach((v, i) => { if (v == null) return; d += (d ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); });
   el(s, "path", { d, fill: "none", stroke: "#ece5d4", "stroke-width": 1.4 });
   a.heavy.forEach((h, i) => { if (h) el(s, "line", { x1: X(i), x2: X(i), y1: B + 2, y2: B + 11, stroke: "#f3c46b" }); });
-  ["2022-07", "2023-01", "2023-07", "2024-01", "2024-07"].forEach(m => { const i = a.date.findIndex(x => x.startsWith(m)); if (i >= 0) el(s, "text", { x: X(i), y: B + 27, fill: "#5e5a53", "font-size": 11, "text-anchor": "middle" }, m.replace("-01", " Jan").replace("-07", " Jul")); });
-  el(s, "text", { x: 4, y: T - 4, fill: "#5e5a53", "font-size": 11 }, "vs normal");
+  ["2022-07", "2023-01", "2023-07", "2024-01", "2024-07"].forEach(m => { const i = a.date.findIndex(x => x.startsWith(m)); if (i >= 0) el(s, "text", { x: X(i), y: B + 27, fill: "#a39d92", "font-size": 11, "text-anchor": "middle" }, m.replace("-01", " Jan").replace("-07", " Jul")); });
+  el(s, "text", { x: 4, y: T - 4, fill: "#a39d92", "font-size": 11 }, "vs normal");
   const c = D.cities.find(x => x.city === city);
   $("lineCap").textContent = `Fig. 3 · ${city}'s night light compared with its own recent normal. ${c.clear_nights} clear nights. Gold ticks: heavy-rain days. After heavy rain: ${fmt(c.effect)}%.`;
 }
@@ -142,12 +142,12 @@ function drawFx(group) {
   el(s, "line", { x1: Z, x2: Z, y1: 6, y2: rows.length * 50 + 4, stroke: "#4d4943" });
   [-20, -10, 10, 20].forEach(v => el(s, "text", { x: Z + v * S, y: rows.length * 50 + 18, fill: "#4a4741", "font-size": 10.5, "text-anchor": "middle" }, fmt(v, 0)));
   rows.forEach((e, i) => { const y = 28 + i * 50, pl = e.group === "placebo", sig = e.hi < 0 || e.lo > 0;
-    el(s, "text", { x: 0, y: y + 5, fill: pl ? "#8a857b" : "#dcd6c8", "font-size": 15, "font-style": pl ? "italic" : "normal" }, LAB[e.feature]);
+    el(s, "text", { x: 0, y: y + 5, fill: pl ? "#c2bcaf" : "#dcd6c8", "font-size": 15, "font-style": pl ? "italic" : "normal" }, LAB[e.feature]);
     el(s, "line", { x1: Z + e.lo * S, x2: Z + e.hi * S, y1: y, y2: y, stroke: sig ? "#f3c46b" : "#6b675f", "stroke-width": 1.5 });
     el(s, "circle", { cx: Z + e.coef * S, cy: y, r: 4.6, fill: sig ? "#f3c46b" : "#070708", stroke: sig ? "#f3c46b" : "#9a958b" });
     el(s, "text", { x: W, y: y + 5, fill: sig ? "#f3c46b" : "#77736b", "font-size": 13, "text-anchor": "end" }, fmt(e.coef) + "%"); });
-  el(s, "text", { x: Z - 8, y: rows.length * 50 + 36, fill: "#5e5a53", "font-size": 12, "font-style": "italic", "text-anchor": "end" }, "← dimmer");
-  el(s, "text", { x: Z + 8, y: rows.length * 50 + 36, fill: "#5e5a53", "font-size": 12, "font-style": "italic" }, "brighter →");
+  el(s, "text", { x: Z - 8, y: rows.length * 50 + 36, fill: "#a39d92", "font-size": 12, "font-style": "italic", "text-anchor": "end" }, "← dimmer");
+  el(s, "text", { x: Z + 8, y: rows.length * 50 + 36, fill: "#a39d92", "font-size": 12, "font-style": "italic" }, "brighter →");
 }
 document.querySelectorAll("#fxPills .pill").forEach(b => b.onclick = () => { document.querySelectorAll("#fxPills .pill").forEach(x => x.classList.toggle("on", x === b)); drawFx(b.dataset.g); });
 drawFx("all 16");
@@ -157,13 +157,13 @@ drawFx("all 16");
   const s = $("cal"), L = 120, W = 1000, rowsH = 20; const cities = [...D.cities].sort((a, b) => b.lat - a.lat);
   const dates = D.series[cities[0].city].date; const nW = Math.ceil(dates.length / 7), cw = (W - L) / nW;
   cities.forEach((c, r) => { const a = D.series[c.city]; if (!a) return;
-    el(s, "text", { x: L - 10, y: r * rowsH + 14, fill: c.dim_town ? "#5e5a53" : "#8a857b", "font-size": 12.5, "text-anchor": "end" }, c.city);
+    el(s, "text", { x: L - 10, y: r * rowsH + 14, fill: c.dim_town ? "#a39d92" : "#c2bcaf", "font-size": 12.5, "text-anchor": "end" }, c.city);
     for (let w = 0; w < nW; w++) { const v = a.anom.slice(w * 7, w * 7 + 7).filter(x => x != null);
       const m = v.length ? mean(v) : null; const k = m == null ? 0 : Math.max(0, Math.min(1, -m / 18));
       const rc = el(s, "rect", { x: L + w * cw, y: r * rowsH + 2, width: cw - .7, height: rowsH - 3, fill: m == null ? "#0d0d0e" : k > .03 ? "#f3c46b" : "#1a1917", opacity: k > .03 ? (.1 + k * .9).toFixed(2) : 1 });
       rc.addEventListener("mousemove", ev => showTip(ev, `<b>${c.city}</b> · week of ${dates[w * 7]}<br>${m == null ? "<i>no clear nights</i>" : "Average vs normal: " + fmt(m) + "% · " + v.length + " clear nights"}`));
       rc.addEventListener("mouseleave", hideTip); } });
-  ["2022-07", "2023-01", "2023-07", "2024-01", "2024-07"].forEach(m => { const i = dates.findIndex(x => x.startsWith(m)); if (i >= 0) el(s, "text", { x: L + i / 7 * cw, y: cities.length * rowsH + 18, fill: "#5e5a53", "font-size": 12 }, m.replace("-01", " Jan").replace("-07", " Jul")); });
+  ["2022-07", "2023-01", "2023-07", "2024-01", "2024-07"].forEach(m => { const i = dates.findIndex(x => x.startsWith(m)); if (i >= 0) el(s, "text", { x: L + i / 7 * cw, y: cities.length * rowsH + 18, fill: "#a39d92", "font-size": 12 }, m.replace("-01", " Jan").replace("-07", " Jul")); });
   el(s, "text", { x: 0, y: cities.length * rowsH + 18, fill: "#4a4741", "font-size": 11, "font-style": "italic" }, "north ↑ · south ↓");
 })();
 
@@ -183,7 +183,7 @@ drawFx("all 16");
   const X = i => L + i * cw + cw / 2, Ys = v => B - v / smax * (B - T), Yr = v => B - (v - rmin) / (rmax - rmin) * (B - T);
   [0, 1, 2].forEach(v => { el(s, "line", { x1: L, x2: W - Rr, y1: Ys(v), y2: Ys(v), stroke: "#262422", "stroke-dasharray": v ? "2 4" : "" });
     el(s, "text", { x: L - 6, y: Ys(v) + 4, fill: "#8a6d33", "font-size": 11, "text-anchor": "end" }, v + "h"); });
-  [30, 45, 60].forEach(v => el(s, "text", { x: W - Rr + 6, y: Yr(v) + 4, fill: "#8a857b", "font-size": 11 }, v));
+  [30, 45, 60].forEach(v => el(s, "text", { x: W - Rr + 6, y: Yr(v) + 4, fill: "#c2bcaf", "font-size": 11 }, v));
   gm.forEach((m, i) => { const r = el(s, "rect", { x: X(i) - cw * .36, y: Ys(m.saidi), width: cw * .72, height: B - Ys(m.saidi), fill: "#f3c46b", opacity: .8 });
     const hit = el(s, "rect", { x: X(i) - cw / 2, y: T, width: cw, height: B - T, fill: "transparent" });
     hit.addEventListener("mousemove", ev => showTip(ev, `<b>${m.date.slice(0, 7)}</b><br>Outage: ${m.saidi.toFixed(2)} h per customer per day<br>Accra brightness: ${m.radiance.toFixed(1)} nW · ${m.clear_nights} clear nights`));
@@ -191,8 +191,8 @@ drawFx("all 16");
   el(s, "path", { d: gm.map((m, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Yr(m.radiance).toFixed(1)).join(""), fill: "none", stroke: "#cfc8b8", "stroke-width": 1.4 });
   gm.forEach((m, i) => el(s, "circle", { cx: X(i), cy: Yr(m.radiance), r: 2.4, fill: "#cfc8b8" }));
   el(s, "text", { x: L, y: 12, fill: "#8a6d33", "font-size": 11.5, "font-style": "italic" }, "outage hours (bars)");
-  el(s, "text", { x: W - Rr + 34, y: 12, fill: "#8a857b", "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, "brightness (line)");
-  gm.forEach((m, i) => { if (["01", "07"].includes(m.date.slice(5, 7))) el(s, "text", { x: X(i), y: B + 18, fill: "#5e5a53", "font-size": 11, "text-anchor": "middle" }, m.date.slice(0, 4) + (m.date.slice(5, 7) === "01" ? " Jan" : " Jul")); });
+  el(s, "text", { x: W - Rr + 34, y: 12, fill: "#c2bcaf", "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, "brightness (line)");
+  gm.forEach((m, i) => { if (["01", "07"].includes(m.date.slice(5, 7))) el(s, "text", { x: X(i), y: B + 18, fill: "#a39d92", "font-size": 11, "text-anchor": "middle" }, m.date.slice(0, 4) + (m.date.slice(5, 7) === "01" ? " Jan" : " Jul")); });
 })();
 
 // ---------------------------------------------------------------- technical: missing table
@@ -210,11 +210,11 @@ drawFx("all 16");
   const mx = Math.max(...bins), bw = (W - 2 * L) / 40;
   bins.forEach((c, i) => el(s, "rect", { x: L + i * bw, y: B - c / mx * 190, width: bw - 1.5, height: c / mx * 190, fill: i < 20 ? "#f3c46b" : "#8a857b", opacity: i < 20 ? .75 : .55 }));
   el(s, "line", { x1: L + 20 * bw, x2: L + 20 * bw, y1: 20, y2: B, stroke: "#dcd6c8", "stroke-dasharray": "2 3" });
-  [-100, -50, 0, 50, 100].forEach(v => el(s, "text", { x: L + (v + 100) / 5 * bw, y: B + 18, fill: "#5e5a53", "font-size": 11, "text-anchor": "middle" }, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%"));
+  [-100, -50, 0, 50, 100].forEach(v => el(s, "text", { x: L + (v + 100) / 5 * bw, y: B + 18, fill: "#a39d92", "font-size": 11, "text-anchor": "middle" }, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%"));
   const sorted = [...all].sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)];
-  el(s, "text", { x: L + 20 * bw + 8, y: 30, fill: "#8a857b", "font-size": 12, "font-style": "italic" }, `median ${fmt(med)}% · ${all.length.toLocaleString()} nights`);
-  el(s, "text", { x: L, y: B + 36, fill: "#5e5a53", "font-size": 11.5, "font-style": "italic" }, "← dimmer than normal");
-  el(s, "text", { x: W - L, y: B + 36, fill: "#5e5a53", "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, "brighter →");
+  el(s, "text", { x: L + 20 * bw + 8, y: 30, fill: "#c2bcaf", "font-size": 12, "font-style": "italic" }, `median ${fmt(med)}% · ${all.length.toLocaleString()} nights`);
+  el(s, "text", { x: L, y: B + 36, fill: "#a39d92", "font-size": 11.5, "font-style": "italic" }, "← dimmer than normal");
+  el(s, "text", { x: W - L, y: B + 36, fill: "#a39d92", "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, "brighter →");
 })();
 
 // ---------------------------------------------------------------- clear nights by city
@@ -222,10 +222,10 @@ drawFx("all 16");
   const s = $("clear"), L = 120, W = 520; const cs = [...D.cities].sort((a, b) => b.lat - a.lat);
   const mx = Math.max(...cs.map(c => c.clear_nights)), mn = Math.min(...cs.map(c => c.clear_nights)) - 20;
   cs.forEach((c, i) => { const y = 6 + i * 17.5, w = (c.clear_nights - mn) / (mx - mn) * (W - L - 40);
-    el(s, "text", { x: L - 10, y: y + 10, fill: "#8a857b", "font-size": 12, "text-anchor": "end" }, c.city);
+    el(s, "text", { x: L - 10, y: y + 10, fill: "#c2bcaf", "font-size": 12, "text-anchor": "end" }, c.city);
     el(s, "rect", { x: L, y: y, width: Math.max(2, w), height: 11, fill: c.lat > 8 ? "#f3c46b" : "#8a857b", opacity: .75 });
-    el(s, "text", { x: L + w + 6, y: y + 10, fill: "#5e5a53", "font-size": 11 }, c.clear_nights); });
-  el(s, "text", { x: L, y: 296, fill: "#5e5a53", "font-size": 11, "font-style": "italic" }, `gold = north of 8°N · axis starts at ${mn}`);
+    el(s, "text", { x: L + w + 6, y: y + 10, fill: "#a39d92", "font-size": 11 }, c.clear_nights); });
+  el(s, "text", { x: L, y: 296, fill: "#a39d92", "font-size": 11, "font-style": "italic" }, `gold = north of 8°N · axis starts at ${mn}`);
 })();
 
 // ---------------------------------------------------------------- model errors
@@ -239,9 +239,9 @@ drawFx("all 16");
   g.forEach((m, i) => { const y = 10 + i * 40;
     el(s, "text", { x: L - 12, y: y + 15, fill: "#dcd6c8", "font-size": 14, "text-anchor": "end" }, SH[m.model] || m.model);
     el(s, "rect", { x: L, y: y + 3, width: X(m.MAE) - L, height: 16, fill: m.MAE === best ? "#f3c46b" : "#6b675f", opacity: .85 });
-    el(s, "text", { x: X(m.MAE) + 6, y: y + 15, fill: m.MAE === best ? "#f3c46b" : "#8a857b", "font-size": 13 }, m.MAE.toFixed(1)); });
+    el(s, "text", { x: X(m.MAE) + 6, y: y + 15, fill: m.MAE === best ? "#f3c46b" : "#c2bcaf", "font-size": 13 }, m.MAE.toFixed(1)); });
   el(s, "line", { x1: X(base.MAE), x2: X(base.MAE), y1: 4, y2: g.length * 40 + 8, stroke: "#dcd6c8", "stroke-dasharray": "3 3", opacity: .6 });
-  el(s, "text", { x: L, y: g.length * 40 + 26, fill: "#5e5a53", "font-size": 11, "font-style": "italic" }, `axis starts at ${lo}, so small gaps look bigger than they are`);
+  el(s, "text", { x: L, y: g.length * 40 + 26, fill: "#a39d92", "font-size": 11, "font-style": "italic" }, `axis starts at ${lo}, so small gaps look bigger than they are`);
   const pad = (t, n) => (t + " ".repeat(n)).slice(0, n);
   const tr = name => { const f = RS && RS.fit_gap && RS.fit_gap.find(r => r.model === name); return f ? f["train MAE"].toFixed(2) : "–"; };
   $("metOut").textContent = "best k: " + ((RS && RS.settings && RS.settings.best_k) || 200) + "\n\n" + pad("model", 26) + "  train MAE  2024 MAE (all 16)  (bright 11)   R²\n" +
@@ -256,10 +256,10 @@ drawFx("all 16");
   const s = $("cityErr"), L = 120, W = 520, rows = [...RS.by_city].sort((p, q) => q.rf_MAE - p.rf_MAE), mx = 42;
   const X = v => L + v / mx * (W - L - 40);
   rows.forEach((r, i) => { const y = 6 + i * 19.5, faint = D.cities.some(c => c.city === r.city && c.dim_town);
-    el(s, "text", { x: L - 10, y: y + 11, fill: faint ? "#5e5a53" : "#8a857b", "font-size": 12, "font-style": faint ? "italic" : "normal", "text-anchor": "end" }, r.city);
+    el(s, "text", { x: L - 10, y: y + 11, fill: faint ? "#a39d92" : "#c2bcaf", "font-size": 12, "font-style": faint ? "italic" : "normal", "text-anchor": "end" }, r.city);
     el(s, "rect", { x: L, y: y + 1, width: X(r.rf_MAE) - L, height: 12, fill: "#f3c46b", opacity: faint ? .5 : .8 });
     el(s, "line", { x1: X(r.baseline_MAE), x2: X(r.baseline_MAE), y1: y - 1, y2: y + 15, stroke: "#9a958b", "stroke-width": 1.5 });
-    el(s, "text", { x: Math.max(X(r.rf_MAE), X(r.baseline_MAE)) + 6, y: y + 11, fill: "#5e5a53", "font-size": 11 }, r.rf_MAE.toFixed(1)); });
+    el(s, "text", { x: Math.max(X(r.rf_MAE), X(r.baseline_MAE)) + 6, y: y + 11, fill: "#a39d92", "font-size": 11 }, r.rf_MAE.toFixed(1)); });
 })();
 
 // ================================================================ result blocks (single-notebook version)
@@ -288,8 +288,8 @@ function whisker(svg, rows, { L = 220, W = 540, rowH = 32, top = 8, d = 2, unit 
     if (num(r.est)) el(svg, "text", { x: W, y: y + 5, fill: g ? "#f3c46b" : "#77736b", "font-size": 13, "text-anchor": "end" }, fmt(r.est, d) + unit);
   });
   el(svg, "text", { x: X(0), y: H + 16, fill: "#4a4741", "font-size": 10.5, "text-anchor": "middle" }, "0");
-  if (left) el(svg, "text", { x: X(0) - 8, y: H + 32, fill: "#5e5a53", "font-size": 12, "font-style": "italic", "text-anchor": "end" }, left);
-  if (right) el(svg, "text", { x: X(0) + 8, y: H + 32, fill: "#5e5a53", "font-size": 12, "font-style": "italic" }, right);
+  if (left) el(svg, "text", { x: X(0) - 8, y: H + 32, fill: "#a39d92", "font-size": 12, "font-style": "italic", "text-anchor": "end" }, left);
+  if (right) el(svg, "text", { x: X(0) + 8, y: H + 32, fill: "#a39d92", "font-size": 12, "font-style": "italic" }, right);
 }
 
 // ---------------------------------------------------------------- III · event study
@@ -303,22 +303,22 @@ if (has("event_study")) (function () {
     const Y = v => B - (v - lo) / (hi - lo) * (B - T), cw = (W - L - 8) / rows.length, X = i => L + cw * (i + .5);
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
       el(svg, "line", { x1: L, x2: W - 8, y1: Y(v), y2: Y(v), stroke: v === 0 ? "#4d4943" : "#1d1c1a" });
-      el(svg, "text", { x: L - 8, y: Y(v) + 4, fill: "#5e5a53", "font-size": 11, "text-anchor": "end" }, fmt(v, 0));
+      el(svg, "text", { x: L - 8, y: Y(v) + 4, fill: "#a39d92", "font-size": 11, "text-anchor": "end" }, fmt(v, 0));
     }
     const i0 = rows.findIndex(r => r.tau === 0);
     if (i0 >= 0) { const xs = X(i0) + cw / 2;
       el(svg, "line", { x1: xs, x2: xs, y1: T - 6, y2: B, stroke: "#8a857b", "stroke-dasharray": "3 4" });
-      el(svg, "text", { x: xs - 8, y: T - 2, fill: "#8a857b", "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, "rain not yet fallen ←");
-      el(svg, "text", { x: xs + 8, y: T - 2, fill: "#8a857b", "font-size": 11.5, "font-style": "italic" }, "→ rain already fell"); }
+      el(svg, "text", { x: xs - 8, y: T - 2, fill: "#c2bcaf", "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, "rain not yet fallen ←");
+      el(svg, "text", { x: xs + 8, y: T - 2, fill: "#c2bcaf", "font-size": 11.5, "font-style": "italic" }, "→ rain already fell"); }
     rows.forEach((r, i) => { const sig = r.hi < 0 || r.lo > 0, c = sig ? "#f3c46b" : "#9a958b";
       el(svg, "line", { x1: X(i), x2: X(i), y1: Y(r.lo), y2: Y(r.hi), stroke: sig ? "#f3c46b" : "#6b675f", "stroke-width": 1.6 });
       el(svg, "circle", { cx: X(i), cy: Y(r.coef), r: 4.4, fill: sig ? "#f3c46b" : "#070708", stroke: c });
-      el(svg, "text", { x: X(i), y: B + 18, fill: "#8a857b", "font-size": 12, "text-anchor": "middle" }, dash(r.rain_day));
+      el(svg, "text", { x: X(i), y: B + 18, fill: "#c2bcaf", "font-size": 12, "text-anchor": "middle" }, dash(r.rain_day));
       el(svg, "text", { x: X(i), y: B + 33, fill: "#4a4741", "font-size": 10, "text-anchor": "middle" }, `${r.n_events} nights`);
       const hit = el(svg, "rect", { x: X(i) - cw / 2, y: T, width: cw, height: B - T, fill: "transparent" });
       hit.addEventListener("mousemove", ev => showTip(ev, `<b>Heavy rain on ${dash(r.rain_day)}</b><br>${fmt(r.coef)} points (95% range ${rng(r)})<br><i>${r.n_events} nights with that rain</i>`));
       hit.addEventListener("mouseleave", hideTip); });
-    el(svg, "text", { x: 0, y: T - 2, fill: "#5e5a53", "font-size": 11, "font-style": "italic" }, "points");
+    el(svg, "text", { x: 0, y: T - 2, fill: "#a39d92", "font-size": 11, "font-style": "italic" }, "points");
     const r1 = rows.find(r => r.tau === 1), sig = rows.filter(r => r.hi < 0 || r.lo > 0), leads = rows.filter(r => r.tau < 0);
     let t = r1 ? `Heavy rain on the day before the night (D−1) goes with ${fmt(r1.coef)} points (95% range ${rng(r1)}). ` : "";
     t += sig.length ? `With these errors, the days whose range excludes 0 are: ${sig.map(r => dash(r.rain_day)).join(", ")}. ` : "With these errors, no day's range excludes 0. ";
@@ -336,7 +336,7 @@ if (has("outage_hours")) (function () {
   const mx = Math.max(6, ...all, ...wet.filter(num)) * 1.08, step = mx > 12 ? 4 : 2, cw = (W - L - 8) / 24;
   const Y = v => B - v / mx * (B - T), X = h => L + h * cw;
   for (let v = 0; v <= mx; v += step) { el(svg, "line", { x1: L, x2: W - 8, y1: Y(v), y2: Y(v), stroke: v ? "#1d1c1a" : "#4d4943" });
-    el(svg, "text", { x: L - 8, y: Y(v) + 4, fill: "#5e5a53", "font-size": 11, "text-anchor": "end" }, v + "%"); }
+    el(svg, "text", { x: L - 8, y: Y(v) + 4, fill: "#a39d92", "font-size": 11, "text-anchor": "end" }, v + "%"); }
   rows.forEach((r, i) => { const h = r.hour, over = h === 1;
     el(svg, "rect", { x: X(h) + 1, y: Y(all[i]), width: cw - 2, height: B - Y(all[i]), fill: over ? "#f3c46b" : "#6b675f", opacity: over ? .95 : .7 });
     const hit = el(svg, "rect", { x: X(h), y: T, width: cw, height: B - T, fill: "transparent" });
@@ -344,8 +344,8 @@ if (has("outage_hours")) (function () {
     hit.addEventListener("mouseleave", hideTip); });
   if (wet.every(num)) el(svg, "path", { d: wet.map((v, h) => `${h ? "L" : "M"}${X(h).toFixed(1)},${Y(v).toFixed(1)}H${X(h + 1).toFixed(1)}`).join(""), fill: "none", stroke: "#cfc8b8", "stroke-width": 1.3 });
   el(svg, "line", { x1: L, x2: W - 8, y1: Y(100 / 24), y2: Y(100 / 24), stroke: "#dcd6c8", "stroke-dasharray": "1 4" });
-  [0, 3, 6, 9, 12, 15, 18, 21].forEach(h => el(svg, "text", { x: X(h), y: B + 16, fill: "#5e5a53", "font-size": 11, "text-anchor": "middle" }, String(h).padStart(2, "0") + ":00"));
-  el(svg, "text", { x: W - 8, y: T + 2, fill: "#8a857b", "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, wet.every(num) ? "bars: all days · line: heavy-rain days" : "bars: all days");
+  [0, 3, 6, 9, 12, 15, 18, 21].forEach(h => el(svg, "text", { x: X(h), y: B + 16, fill: "#a39d92", "font-size": 11, "text-anchor": "middle" }, String(h).padStart(2, "0") + ":00"));
+  el(svg, "text", { x: W - 8, y: T + 2, fill: "#c2bcaf", "font-size": 11.5, "font-style": "italic", "text-anchor": "end" }, wet.every(num) ? "bars: all days · line: heavy-rain days" : "bars: all days");
   const M = Object.fromEntries((RS.outage_timing || []).map(r => [r.measure, r.value])), g = k => (num(M[k]) ? M[k] : null);
   const s1 = g("share of outage time between 01:00 and 02:00"), s3 = g("share of outage time between 00:00 and 03:00"),
         busy = g("busiest hour for outage time (0 to 23)"), med = g("median outage length (hours)"),
@@ -398,8 +398,8 @@ if (has("sanity") || has("zone_climatology")) (function () {
     const Y = x => B - (x - lo) / (hi - lo) * (B - T), X = m => L + (m - 1) / 11 * (W - L - 120);
     [0, .5, 1].forEach(f => { const x = lo + f * (hi - lo);
       el(svg, "line", { x1: L, x2: X(12), y1: Y(x), y2: Y(x), stroke: f ? "#1d1c1a" : "#4d4943" });
-      el(svg, "text", { x: L - 8, y: Y(x) + 4, fill: "#5e5a53", "font-size": 11, "text-anchor": "end" }, VAR[v][1](x)); });
-    MON.forEach((m, i) => el(svg, "text", { x: X(i + 1), y: B + 16, fill: "#5e5a53", "font-size": 11, "text-anchor": "middle" }, m));
+      el(svg, "text", { x: L - 8, y: Y(x) + 4, fill: "#a39d92", "font-size": 11, "text-anchor": "end" }, VAR[v][1](x)); });
+    MON.forEach((m, i) => el(svg, "text", { x: X(i + 1), y: B + 16, fill: "#a39d92", "font-size": 11, "text-anchor": "middle" }, m));
     const labels = [];
     zones.forEach(z => { const zr = rows.filter(r => r.zone === z).sort((p, q) => p.month - q.month), c = ZC[z] || "#cfc8b8";
       el(svg, "path", { d: zr.map((r, i) => `${i ? "L" : "M"}${X(r.month).toFixed(1)},${Y(r[v]).toFixed(1)}`).join(""), fill: "none", stroke: c, "stroke-width": 1.8 });
