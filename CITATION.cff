@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Dumsor from Space: Do heavy rain and heat stress dim Ghana's regional capitals at night?"
+abstract: >-
+  A CS461 Data Science project at Ashesi University. It links NASA Black Marble
+  night lights for Ghana's 16 regional capitals (July 2022 to December 2024) with
+  NASA POWER weather and nLine GridWatch outage records for Accra, and asks whether
+  heavy-rain and heat-stress days are associated with dimmer nights.
+authors:
+  - family-names: Agbenu
+    given-names: Eyra Inez Anne-Marie
+    affiliation: Ashesi University
+date-released: 2026-12-09
+version: 1.0.0
+repository-code: "https://github.com/YOUR-USERNAME/dumsor-from-space"
+url: "https://YOUR-USERNAME.github.io/dumsor-from-space/"
+keywords:
+  - night lights
+  - Black Marble
+  - NASA POWER
+  - GridWatch
+  - Ghana
+  - power outages
+  - dumsor
