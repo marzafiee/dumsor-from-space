@@ -26,17 +26,17 @@
  <a href="#truth">V · Ground truth</a>
  <a href="#findings">VI · What I found</a>
  <div class="grp">How I did it</div>
- <a href="#t-question">Question &amp; hypotheses</a>
- <a href="#t-data">Data &amp; linkage</a>
- <a href="#t-features">Features</a>
- <a href="#t-hygiene">Leakage rules</a>
- <a href="#t-eda">Exploring the data</a>
- <a href="#t-models">Models</a>
- <a href="#t-errors">Where it fails</a>
- <a href="#t-challenges">Challenges</a>
- <a href="#t-limits">Limits &amp; ethics</a>
- <a href="#t-cards">Model &amp; data cards</a>
- <a href="#t-repro">AI use &amp; reproducing</a>
+ <a href="#t-question">VII · Question &amp; hypotheses</a>
+ <a href="#t-data">VIII · Data &amp; linkage</a>
+ <a href="#t-features">IX · Features</a>
+ <a href="#t-hygiene">X · Leakage rules</a>
+ <a href="#t-eda">XI · Exploring the data</a>
+ <a href="#t-models">XII · Models</a>
+ <a href="#t-errors">XIII · Where it fails</a>
+ <a href="#t-challenges">XIV · Challenges</a>
+ <a href="#t-limits">XV · Limits &amp; ethics</a>
+ <a href="#t-cards">XVI · Model &amp; data cards</a>
+ <a href="#t-repro">XVII · AI use &amp; reproducing</a>
  <small>NASA Black Marble<br>NASA POWER<br>nLine GridWatch</small>
 </nav>
 
@@ -193,7 +193,7 @@
      TECHNICAL
      ====================================================================== -->
 <section class="ch" id="t-question" style="margin-top:150px">
- <div class="num">HOW I DID IT · 1</div><h2>Question &amp; hypotheses</h2>
+ <div class="num">VII</div><h2>Question &amp; hypotheses</h2>
  <div class="two prose" style="max-width:none">
   <div>
    <p><b>Question.</b> Do heavy-rain and heat-stress days dim Ghana's regional capitals on the next clear nights, beyond each city's own seasonal pattern?</p>
@@ -209,7 +209,7 @@
 </section>
 
 <section class="ch" id="t-data">
- <div class="num">HOW I DID IT · 2</div><h2>Data &amp; linkage</h2>
+ <div class="num">VIII</div><h2>Data &amp; linkage</h2>
  <table>
   <thead><tr><th>Source</th><th>Role</th><th>Resolution</th><th>Access</th></tr></thead>
   <tbody>
@@ -235,7 +235,7 @@
 </section>
 
 <section class="ch" id="t-features">
- <div class="num">HOW I DID IT · 3</div><h2>Features</h2>
+ <div class="num">IX</div><h2>Features</h2>
  <div class="two" style="max-width:none">
   <div class="prose">
    <p><b>Heavy rain</b> = a day in that city's top 10% for rainfall, with a minimum of 1 mm. The cut is per city because 20 mm is ordinary in Takoradi but rare in Bolgatanga.</p>
@@ -265,7 +265,7 @@ heat stress: 29.1 °C (Sefwi Wiawso) to 33.3 °C (Bolgatanga)</code></pre>
 </section>
 
 <section class="ch" id="t-hygiene">
- <div class="num">HOW I DID IT · 4</div><h2>Leakage rules</h2>
+ <div class="num">X</div><h2>Leakage rules</h2>
  <div class="two" style="max-width:none">
   <div class="prose">
    <p>The easiest way to get a great-looking result that's wrong is to let the future leak into the past. These rules were fixed before I fitted anything:</p>
@@ -295,7 +295,7 @@ test = u[u[<span class="s">"split"</span>] == <span class="s">"test"</span>]    
 </section>
 
 <section class="ch" id="t-eda">
- <div class="num">HOW I DID IT · 5</div><h2>Exploring the data</h2>
+ <div class="num">XI</div><h2>Exploring the data</h2>
  <div class="two">
   <div>
    <svg id="hist" viewBox="0 0 520 260" role="img" aria-label="Distribution of the dimming anomaly"></svg>
@@ -325,7 +325,7 @@ test = u[u[<span class="s">"split"</span>] == <span class="s">"test"</span>]    
 </section>
 
 <section class="ch" id="t-models">
- <div class="num">HOW I DID IT · 6</div><h2>Models</h2>
+ <div class="num">XII</div><h2>Models</h2>
  <div class="two" style="max-width:none">
   <div class="prose">
    <p><b>Why these models (ISLP Ch. 2 and 3).</b> The target is continuous, so this is regression. <b>Multiple linear regression</b> is simple and easy to explain: each coefficient is "% change in brightness", which is what a planner needs. <b>KNN</b> is the flexible option. It makes no assumption about shape and learns from the most similar past nights. <b>Random forest</b> checks whether thresholds or interactions, like "only very heavy rain matters" or "rain matters in the north", add anything.</p>
@@ -358,7 +358,7 @@ knn.fit(train[with_weather + [<span class="s">"city"</span>]], y_tr)</code></pre
 </section>
 
 <section class="ch" id="t-errors">
- <div class="num">HOW I DID IT · 7</div><h2>Where it fails</h2>
+ <div class="num">XIII</div><h2>Where it fails</h2>
  <p class="lede">The 10 nights in 2024 the random forest got most wrong, across all 16 cities, and how its error varies from place to place.</p>
  <table id="worst"><thead><tr><th>Night</th><th>City</th><th class="n">Actual</th><th class="n">Predicted</th><th class="n">Rain day before</th><th class="n">Clear share</th></tr></thead><tbody></tbody></table>
  <div class="read">
@@ -378,7 +378,7 @@ knn.fit(train[with_weather + [<span class="s">"city"</span>]], y_tr)</code></pre
 </section>
 
 <section class="ch" id="t-challenges">
- <div class="num">HOW I DID IT · 8</div><h2>Challenges &amp; decisions</h2>
+ <div class="num">XIV</div><h2>Challenges &amp; decisions</h2>
  <div id="quirks">
   <div class="quirk"><div><b>77 GB per tile</b><div class="t">Data size</div></div><div>Downloading 2018 to 2024 Black Marble tiles would have taken days. I switched to Google Earth Engine, which computes the same NASA product on Google's servers, so only a small city-night table is saved. I shortened the window to Jul 2022 to Dec 2024, which still covers GridWatch and the 2024 dumsor.</div></div>
   <div class="quirk"><div><b>Gap-filled or not</b><div class="t">Outcome choice</div></div><div>Black Marble offers a gap-filled layer that copies older values into cloudy pixels. That could hide exactly the outages I'm looking for, so I used the BRDF-corrected layer and accepted losing cloudy nights.</div></div>
@@ -394,7 +394,7 @@ knn.fit(train[with_weather + [<span class="s">"city"</span>]], y_tr)</code></pre
 </section>
 
 <section class="ch" id="t-limits">
- <div class="num">HOW I DID IT · 9</div><h2>Limits &amp; ethics</h2>
+ <div class="num">XV</div><h2>Limits &amp; ethics</h2>
  <div class="two prose" style="max-width:none">
   <div>
    <ul>
@@ -415,7 +415,7 @@ knn.fit(train[with_weather + [<span class="s">"city"</span>]], y_tr)</code></pre
 </section>
 
 <section class="ch" id="t-cards">
- <div class="num">HOW I DID IT · 10</div><h2>Model &amp; data cards</h2>
+ <div class="num">XVI</div><h2>Model &amp; data cards</h2>
  <div class="two" style="max-width:none">
   <div>
    <h3 style="margin-top:0">Model card</h3>
@@ -447,7 +447,7 @@ knn.fit(train[with_weather + [<span class="s">"city"</span>]], y_tr)</code></pre
 </section>
 
 <section class="ch" id="t-repro">
- <div class="num">HOW I DID IT · 11</div><h2>AI use &amp; reproducing this</h2>
+ <div class="num">XVII</div><h2>AI use &amp; reproducing this</h2>
  <div class="two prose" style="max-width:none">
   <div>
    <p><b>AI use.</b> I used Notion AI as a tutor and pair programmer: planning the structure, writing and testing helper code, drafting explanations and this website's layout. The question, hypotheses, data decisions, thresholds and conclusions are mine, and I checked every number against the notebook's own run. The full note is at the top of the notebook.</p>
@@ -466,7 +466,7 @@ knn.fit(train[with_weather + [<span class="s">"city"</span>]], y_tr)</code></pre
 <p class="cap" style="margin-top:60px">[1] Min (2019), <i>Measuring power outages in Ghana using satellite imagery</i>, IGC. [2] Shah et al. (2022), <i>The electricity scene from above: satellite data in Accra, Ghana</i>, Applied Energy.</p>
 </main>
 </div>
-<footer><span class="links">Data: <a href="https://blackmarble.gsfc.nasa.gov/">NASA Black Marble</a><a href="https://power.larc.nasa.gov/">NASA POWER</a><a href="https://nline.io/public-data/gridwatch">nLine GridWatch</a><a data-link="notebook" href="#">Notebook</a><a data-link="video" href="#">Video</a><a data-link="repo" href="#">GitHub</a></span><span>© 2026 Eyra Inez Anne-Marie Agbenu</span></footer>
+<footer><span class="links">Data: <a href="https://blackmarble.gsfc.nasa.gov/">NASA Black Marble</a><a href="https://power.larc.nasa.gov/">NASA POWER</a><a href="https://nline.io/public-data/gridwatch">nLine GridWatch</a><a data-link="notebook" href="#">Notebook</a><a data-link="video" href="#">Video</a><a data-link="repo" href="#">GitHub</a></span><span>© 2026 · Made by <a href="https://github.com/marzafiee" style="color:inherit">marzafiee</a></span></footer>
 <script src="links.js"></script>
 <script src="data.js"></script>
 <script src="results.js"></script>

@@ -8,9 +8,9 @@ a:hover{text-decoration-color:var(--amber)}
 .focus{position:fixed;left:28px;top:22px;font-size:12px;color:var(--dim);z-index:5}
 .focus b{display:inline-block;border:1px solid var(--dim);padding:0 4px;margin-left:4px;font-weight:normal;line-height:16px}
 .banner{position:fixed;right:24px;top:18px;font-size:12px;color:var(--amber);border:1px solid #5a4a2a;padding:2px 10px;z-index:5;background:var(--bg)}
-.wrap{display:grid;grid-template-columns:210px minmax(0,1fr);max-width:1320px;margin:0 auto;padding:80px 40px 0}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto;padding:80px 40px 0}
 nav{position:sticky;top:90px;align-self:start;padding-right:26px;border-right:1px solid var(--faint);text-align:right;font-size:15px}
-nav a{display:block;color:var(--dim);text-decoration:none;line-height:1.5;padding:3px 0}
+nav a{display:block;white-space:nowrap;color:var(--dim);text-decoration:none;line-height:1.5;padding:3px 0}
 nav a.on,nav a:hover{color:var(--ink)}
 nav .grp{color:var(--faint);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:22px 0 4px}
 nav .home{color:var(--ink)}
