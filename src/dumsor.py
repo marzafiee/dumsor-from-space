@@ -1,11 +1,11 @@
 """
-Dumsor from Space: shared helper functions (version 2, 7 Dec 2026).
+Dumsor from Space: shared helper functions.
 
 The main notebook (notebooks/dumsor_from_space.ipynb) imports everything from
 here, so each rule (heat index, clear night, anomaly, weather features) is
 written once and used the same way everywhere.
 
-Project decisions (hub decisions log, 4 and 7 Dec 2026):
+Project decisions:
 - Clear night: at least 50% of the city circle is clear and high quality.
 - Dimming anomaly: % difference from the median of that city's previous
   30 clear nights (past only, so no peeking ahead).
@@ -25,9 +25,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# ---------------------------------------------------------------------------
 # Settings. Change them here and every notebook follows.
-# ---------------------------------------------------------------------------
 TRAIN_END = pd.Timestamp("2023-12-31")   # last training night
 CUTOFF = 0.5          # share of the circle that must be clear for a night to count
 LAGS = (1, 3)         # look-back windows in days
@@ -70,9 +68,7 @@ def es_name(tau):
 ES_FEATS = [es_name(k) for k in EVENT_WINDOW]
 
 
-# ---------------------------------------------------------------------------
 # Heat index
-# ---------------------------------------------------------------------------
 def heat_index_nws(t_c, rh):
     """US National Weather Service heat index, input and output in deg C.
 
@@ -96,9 +92,7 @@ def heat_index_nws(t_c, rh):
     return (hi_f - 32) * 5 / 9                              # F back to C
 
 
-# ---------------------------------------------------------------------------
 # Loading
-# ---------------------------------------------------------------------------
 def read_ntl_months(folder, pattern="ntl_*.csv"):
     """Join the monthly Earth Engine files (one row per circle per night)."""
     files = sorted(Path(folder).glob(pattern))
@@ -125,9 +119,7 @@ def load_raw(ntl_dir="../data/raw/ntl_gee",
     return read_ntl_months(ntl_dir), load_weather(weather_path)
 
 
-# ---------------------------------------------------------------------------
 # Night lights: clear nights and the dimming anomaly
-# ---------------------------------------------------------------------------
 def night_table(ntl, cutoff=CUTOFF, base_n=BASE_N, base_min=BASE_MIN):
     """One row per city night, with the clear night flag and the anomaly."""
     t = ntl.sort_values(["city", "date"]).copy()
@@ -149,9 +141,7 @@ def night_table(ntl, cutoff=CUTOFF, base_n=BASE_N, base_min=BASE_MIN):
                    on=["city", "date"], how="left")
 
 
-# ---------------------------------------------------------------------------
 # Weather features (past only)
-# ---------------------------------------------------------------------------
 def weather_features(w, lags=LAGS, pct=PCT, train_end=TRAIN_END):
     """Past weather for each night. Night D uses days D-1, D-2, ... only.
 
@@ -190,9 +180,7 @@ def weather_features(w, lags=LAGS, pct=PCT, train_end=TRAIN_END):
     return w.drop(columns=["t2m_c", "rh", "heavy_rain", "heat_stress"]), thresholds
 
 
-# ---------------------------------------------------------------------------
 # The full table
-# ---------------------------------------------------------------------------
 def build_table(ntl, w, cutoff=CUTOFF):
     """Join nights and weather, add season, split and city group columns."""
     nights = night_table(ntl, cutoff=cutoff)
@@ -212,9 +200,7 @@ def model_frame(t):
     return t[t["clear_night"]].dropna(subset=cols).copy()
 
 
-# ---------------------------------------------------------------------------
 # Simple, explainable effect: dimming after heavy rain vs other nights
-# ---------------------------------------------------------------------------
 def mean_diff_ci(df, flag, y=TARGET, n_boot=2000, seed=42):
     """Mean anomaly on flagged nights minus other nights, with a 95% bootstrap CI."""
     rng = np.random.default_rng(seed)
@@ -234,9 +220,7 @@ def city_effects(df, flag="heavy_rain_1d"):
     return pd.DataFrame(rows).sort_values("diff")
 
 
-# ---------------------------------------------------------------------------
 # Regression with uncertainty (statsmodels)
-# ---------------------------------------------------------------------------
 def ols_effects(df, feats=FLAG_FEATS, cluster="city"):
     """OLS of the anomaly on weather flags, controlling for city, month and cloud.
 
@@ -278,9 +262,7 @@ def cluster_groups(df, how="city"):
     raise ValueError("cluster must be 'city', 'date' or 'twoway'")
 
 
-# ---------------------------------------------------------------------------
 # Files, downloads and caches
-# ---------------------------------------------------------------------------
 def check_files(manifest):
     """Check every input exists. manifest: list of (label, path, required)."""
     rows = []
@@ -288,7 +270,11 @@ def check_files(manifest):
         p = Path(path)
         files = sorted(p.glob("*.csv")) if p.is_dir() else ([p] if p.exists() else [])
         size = sum(f.stat().st_size for f in files)
-        rows.append(dict(input=label, path=str(path), files=len(files),
+        try:                                               # show the path from the repo root, not the user folder
+            shown = p.resolve().relative_to(Path(__file__).resolve().parents[1]).as_posix()
+        except ValueError:
+            shown = p.name
+        rows.append(dict(input=label, path=shown, files=len(files),
                          size_mb=round(size / 1e6, 2), required=required, found=bool(files)))
     out = pd.DataFrame(rows)
     missing = out[out["required"] & ~out["found"]]
@@ -380,9 +366,7 @@ def heat_index_basic(t_c, rh):
     return (np.where(T >= 80, full, T) - 32) * 5 / 9
 
 
-# ---------------------------------------------------------------------------
 # Linkage audit
-# ---------------------------------------------------------------------------
 def missing_date_runs(dates, start=START, end=END):
     """Runs of calendar dates with no satellite image at all."""
     have = set(pd.to_datetime(pd.Series(dates)).dt.normalize())
@@ -432,9 +416,7 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 6371.0 * 2 * np.arcsin(np.sqrt(a))
 
 
-# ---------------------------------------------------------------------------
 # Rigour pack: event study, dose-response, paired bootstrap, rank correlation
-# ---------------------------------------------------------------------------
 def event_study(df, clusters=("city", "date", "twoway")):
     """Anomaly vs heavy rain 2 nights before to 5 nights after, in one regression.
 
@@ -508,9 +490,7 @@ def spearman_ci(a, b, n_boot=2000, seed=42):
                 hi=np.nanpercentile(boots, 97.5), n=len(a))
 
 
-# ---------------------------------------------------------------------------
 # GridWatch (nLine) helpers
-# ---------------------------------------------------------------------------
 def norm_name(s):
     """'Korle-Bu' and 'korle bu' -> 'korlebu', so district names match across files."""
     return "".join(ch for ch in str(s).lower() if ch.isalnum())
@@ -640,9 +620,7 @@ def flyover_share(out, hour=OVERPASS_HOUR):
     return float((next_overpass(out["start"], hour).to_numpy() <= out["end"].to_numpy()).mean())
 
 
-# ---------------------------------------------------------------------------
 # Saving
-# ---------------------------------------------------------------------------
 def wrap_titles(fig, char_em=0.6):
     """Wrap axis titles that are wider than their axis (takeaway titles can be long).
 
@@ -683,9 +661,7 @@ def savefig(fig, path, dpi=150):
     return path
 
 
-# ---------------------------------------------------------------------------
 # Export for the web dashboard
-# ---------------------------------------------------------------------------
 def _clean(x, nd=2):
     """Round numbers and turn NaN into None so the JSON is valid."""
     if x is None or (isinstance(x, float) and np.isnan(x)):
