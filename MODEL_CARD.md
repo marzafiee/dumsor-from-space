@@ -3,7 +3,7 @@
 *Format after Mitchell et al. (2019), "Model cards for model reporting".* Numbers are from the notebook's run on the cached data; the notebook's summary section holds the authoritative version.
 
 ## Model details
-- **Developer:** Eyra Inez Anne-Marie Agbenu, Ashesi University (CS461 Data Science, Fall 2026).
+- **Developer:** Eyra Inez Anne-Marie Agbenu.
 - **Model:** random forest regressor (scikit-learn), 300 trees, at least 30 nights per leaf, `random_state=42`, inside a pipeline with `StandardScaler` for numeric inputs and one-hot encoding for city. Fitted on training rows only.
 - **Compared with:** a city × month baseline (no weather, no look-ahead), multiple linear regression and KNN (with *k* chosen by time-ordered cross-validation), each with and without weather inputs.
 - **Inference model (separate):** OLS of the anomaly on heavy-rain and heat-stress flags with city and month fixed effects and cloud share, errors clustered by city, by night and both ways (statsmodels). This model answers "is there an effect, and how big?". The forest answers "does weather help predict a new year?".
@@ -11,7 +11,7 @@
 
 ## Intended use
 - **Primary use:** research and teaching. Does everyday weather leave a measurable mark on what a 1:30 AM night-light image sees in Ghana's regional capitals?
-- **Primary users:** the course instructor, data science students and researchers.
+- **Primary users:** data scientists, researchers and energy analysts.
 - **Out of scope:** outage detection or monitoring; confirming or denying that a place had power; compensation, tariff or regulatory decisions; ranking towns, districts or utilities; sending repair crews; any decision about a single night or a single town.
 
 ## Inputs and output

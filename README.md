@@ -1,31 +1,80 @@
+<div align="center">
+
 # Dumsor from Space
 
 ### Do heavy rain and heat stress dim Ghana's regional capitals at night?
 
-> Rain dims what the satellite sees. But in Accra, where outages were measured on the ground, the 1:30 AM image missed them.
+*Rain dims what the satellite sees. But in Accra, where outages were measured on the ground, the 1:30 AM image missed them.*
 
-**Eyra Inez Anne-Marie Agbenu** (47152026) · CS461 Data Science, Ashesi University · Instructor: Kwabena Bamfo · December 2026
+<br>
 
-**Website:** https://marzafiee.github.io/dumsor-from-space/ · **Video:** *(Google Drive link)* · **Notebook:** [`notebooks/dumsor_from_space.ipynb`](notebooks/dumsor_from_space.ipynb)
+[![Website](https://img.shields.io/badge/Website-live-2ea44f?style=for-the-badge)](https://marzafiee.github.io/dumsor-from-space/)
+[![Notebook](https://img.shields.io/badge/Notebook-Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white)](notebooks/dumsor_from_space.ipynb)
+[![Video](https://img.shields.io/badge/Video-Google_Drive-4285F4?style=for-the-badge)](#)
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![statsmodels](https://img.shields.io/badge/statsmodels-OLS-4051B5)
+![Earth Engine](https://img.shields.io/badge/Google_Earth_Engine-4285F4?logo=google&logoColor=white)
+![NASA](https://img.shields.io/badge/NASA-Black_Marble_%2B_POWER-0B3D91?logo=nasa&logoColor=white)
+![Data licence](https://img.shields.io/badge/GridWatch_data-CC_BY--NC_4.0-lightgrey)
+
+**Eyra Inez Anne-Marie Agbenu**
+
+<br>
+
+<img src="reports/figures/fig11_event_study.png" alt="Event study: night light dips the night after heavy rain and recovers within two to three days" width="85%">
+
+<sub>The night after a heavy-rain day is dimmer than the city's recent normal, and the dip fades within two to three days.</sub>
+
+</div>
 
 ---
 
+<details open>
+<summary><b>Table of contents</b></summary>
+
+- [In short](#in-short)
+- [Why it matters](#why-it-matters)
+- [Question, hypotheses and tests](#question-hypotheses-and-tests)
+- [Data](#data)
+- [Method](#method)
+- [Results](#results)
+- [Limitations](#limitations)
+- [Reproduce](#reproduce)
+- [Repository layout](#repository-layout)
+- [AI use](#ai-use)
+- [Acknowledgements and licences](#acknowledgements-and-licences)
+
+</details>
+
 ## In short
 
-I followed Ghana's 16 regional capitals for 881 nights (July 2022 to December 2024) with NASA's Black Marble night lights and NASA POWER weather, and checked the result against nLine GridWatch outage sensors in Accra.
+I followed Ghana's 16 regional capitals for **881 nights** (July 2022 to December 2024) with NASA's Black Marble night lights and NASA POWER weather, and checked the result against nLine GridWatch outage sensors in Accra.
+
+<div align="center">
+
+| Heavy rain | Heat stress | Prediction | Outage check (Accra) |
+|:---:|:---:|:---:|:---:|
+| **−15.9** points next night | **No effect** | **−0.68** MAE vs baseline | **+0.26** Spearman |
+| 95% CI −21.6 to −10.2 | +3.9 (p = 0.13), −4.3 (p = 0.12) | small, but CI excludes 0 | brighter, not dimmer |
+
+</div>
 
 - **Heavy rain is followed by a short dip in night light.** The night after a heavy-rain day is **15.9 points dimmer** than the city's own recent normal (95% CI −21.6 to −10.2), holding city, month and cloud cover fixed. The dip grows with the amount of rain, gets *stronger* on cleaner nights, and is gone two to three days later. It is clearest inland and in the north.
-- **Heat stress shows nothing.** Both heat effects cross zero and point in opposite directions (+3.9, p = 0.13; −4.3, p = 0.12).
+- **Heat stress shows nothing.** Both heat effects cross zero and point in opposite directions.
 - **Weather helps prediction a little.** On the unseen year 2024, the best model (a random forest) misses by 24.64 points on average, against 25.32 for a simple city × month baseline. The gain is small but its bootstrap interval excludes zero; R² stays under 0.1.
 - **The satellite is not an outage meter.** In Accra, more GridWatch outage hours went with slightly *brighter* nights (Spearman +0.26, 215 nights). In spring 2024, outage hours were 2.7 times those of spring 2023, yet Accra was 3.6% brighter.
 
-All effects are associations from observational data, not proof of cause.
+> [!IMPORTANT]
+> All effects are associations from observational data, not proof of cause.
 
 ## Why it matters
 
 Ghana's 2024 power crisis (*dumsor*) brought back rotating load shedding. There is no public, nightly outage record by town, and night-time satellite images are free, daily and cover every town, so they are a tempting substitute. Earlier work shows satellites can see large blackouts (Román et al., 2019) and that night-light flicker tracks supply problems in Ghana (Min, 2019). But a night-time image only sees one moment, and only outages still in progress at about 1:30 AM (Shah et al., 2022). This project tests whether everyday weather leaves a dimming signature across all 16 regional capitals, and whether that signature is really outages.
 
-## Question, hypotheses and falsification tests
+## Question, hypotheses and tests
 
 **Question.** Do heavy-rain and heat-stress days dim Ghana's regional capitals on the next clear nights, beyond what each city's own recent normal and the season predict?
 
@@ -86,10 +135,27 @@ Key decisions, each explained in the notebook:
 
 **Where it fails.** The worst misses are all nights much *brighter* than predicted, mostly in the five faint capitals and in the northern rainy season. The concrete failure: Damongo, 28 August 2024, predicted −14.8%, actual +98.2%. Average error roughly doubles from Sunyani (17.3) to Damongo (37.8).
 
+<div align="center">
+
+| Weather effects | Model scoreboard |
+|:---:|:---:|
+| <img src="reports/figures/fig10_ols_effects.png" alt="Weather effects with 95% intervals" width="100%"> | <img src="reports/figures/fig12_scoreboard_bootstrap.png" alt="Model scoreboard and paired bootstrap" width="100%"> |
+| **Dose-response** | **GridWatch vs night light (Accra)** |
+| <img src="reports/figures/fig06_dose_response.png" alt="Dimming grows with rain amount" width="100%"> | <img src="reports/figures/fig18_gridwatch_monthly.png" alt="Monthly GridWatch outage hours against Accra night light" width="100%"> |
+
+</div>
+
+<details>
+<summary><b>More figures</b></summary>
+
 | | |
-|---|---|
-| ![Weather effects with 95% intervals](reports/figures/fig10_ols_effects.png) | ![Event study](reports/figures/fig11_event_study.png) |
-| ![Model scoreboard and bootstrap](reports/figures/fig12_scoreboard_bootstrap.png) | ![GridWatch monthly](reports/figures/fig18_gridwatch_monthly.png) |
+|:---:|:---:|
+| <img src="reports/figures/fig09_city_effects.png" alt="Rain effect by city" width="100%"> | <img src="reports/figures/fig05_selection_clear_nights.png" alt="Share of clear nights after heavy rain" width="100%"> |
+| <img src="reports/figures/fig14_errors_city_month.png" alt="Prediction error by city and month" width="100%"> | <img src="reports/figures/fig16_failure_case.png" alt="Worst prediction: Damongo, 28 August 2024" width="100%"> |
+
+All figures are in [`reports/figures/`](reports/figures/) and explained in the notebook.
+
+</details>
 
 ## Limitations
 
@@ -105,10 +171,13 @@ Key decisions, each explained in the notebook:
 
 ## Reproduce
 
+<details>
+<summary><b>Step-by-step setup</b></summary>
+
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/dumsor-from-space.git
+git clone https://github.com/marzafiee/dumsor-from-space.git
 cd dumsor-from-space
 python -m venv .venv
 .venv\Scripts\activate            # Windows (macOS/Linux: source .venv/bin/activate)
@@ -129,7 +198,12 @@ Downloads only run if you switch them on in the setup cell:
 
 The site can also be rebuilt on its own with `python scripts/export_site.py`.
 
+</details>
+
 ## Repository layout
+
+<details>
+<summary><b>Folder tree</b></summary>
 
 ```
 dumsor-from-space/
@@ -151,9 +225,9 @@ dumsor-from-space/
 └── requirements.txt, CITATION.cff
 ```
 
-## Model card and data card
+</details>
 
-See [MODEL_CARD.md](MODEL_CARD.md) and [DATA_CARD.md](DATA_CARD.md). Short versions are in the notebook's summary and on the website.
+See also the [Model card](MODEL_CARD.md) and [Data card](DATA_CARD.md). Short versions are in the notebook's summary and on the [website](https://marzafiee.github.io/dumsor-from-space/).
 
 ## AI use
 
@@ -161,9 +235,15 @@ I used Notion AI as a tutor and pair programmer: to plan the structure, write an
 
 ## Acknowledgements and licences
 
+- **Kwabena Bamfo**, for guidance and feedback throughout the project.
 - **NASA Black Marble** (VNP46A2, Collection 2): Román, M. O., et al. (2018), *Remote Sensing of Environment*, 210, 113–143. Accessed through Google Earth Engine (Gorelick et al., 2017).
 - **NASA POWER:** *These data were obtained from the NASA Langley Research Center (LaRC) POWER Project funded through the NASA Earth Science/Applied Science Program.* Accessed with PyClimExtract (Otoo).
 - **nLine GridWatch:** Accra public data, © nLine, licensed under CC BY-NC 4.0. It is used here for non-commercial research. Only aggregates (monthly means, correlations, hourly shares) are published on the website.
 - Code and text © 2026 Eyra Inez Anne-Marie Agbenu. The data keep their original licences.
 
 Full references are at the end of the notebook. To cite this work, see [CITATION.cff](CITATION.cff).
+
+<div align="center">
+<br>
+<sub><a href="#dumsor-from-space">Back to top</a></sub>
+</div>

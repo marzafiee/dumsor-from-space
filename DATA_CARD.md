@@ -3,7 +3,7 @@
 *Format after Gebru et al. (2021), "Datasheets for datasets".* Numbers are from the notebook's run on the cached data.
 
 ## Motivation
-Built to test whether heavy rain and heat stress are followed by dimming in Ghana's 16 regional capitals, and whether that dimming tracks real outages (CS461 Data Science, Ashesi University, Fall 2026). Creator and maintainer: Eyra Inez Anne-Marie Agbenu.
+Built to test whether heavy rain and heat stress are followed by dimming in Ghana's 16 regional capitals, and whether that dimming tracks real outages. Creator and maintainer: Eyra Inez Anne-Marie Agbenu.
 
 ## Composition
 - **File:** `data/processed/city_nights_features.csv`, rebuilt by the notebook.
