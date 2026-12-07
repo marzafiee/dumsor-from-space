@@ -1,0 +1,9 @@
+check,result,pass
+cities in config / night lights / weather,16 / 16 / 16,yes
+city names that do not match across files,none,yes
+"duplicate city-night rows (night lights, weather)","0, 0",yes
+nights per city (min to max),881 to 881,yes
+calendar dates with no image for any city,34 in 6 runs,info
+night-light rows with no weather row,0,yes
+weather days before the first night (look-back warm-up),30,yes
+"missing weather values (rain, temperature, humidity)",0,yes

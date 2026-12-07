@@ -1,0 +1,8 @@
+measure,value
+spearman_same_day,0.2602586394262117
+spearman_prev_day,0.15180274819483686
+spearman_radiance_same_day,0.20069429351107249
+spearman_monthly_anomaly,0.3527667984189723
+spearman_monthly_radiance,0.34189723320158105
+nights,215.0
+months,23.0

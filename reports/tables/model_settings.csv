@@ -1,0 +1,4 @@
+setting,value
+best_k,200
+rf_trees,300
+rf_min_samples_leaf,30

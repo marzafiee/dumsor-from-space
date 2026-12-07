@@ -1,0 +1,6 @@
+test,verdict,evidence
+F1 Direction: heavy rain dims the next night,"Supported, as a satellite signal","heavy_rain_1d -15.9 [-21.6, -10.2] (city clusters), -15.9 [-24.1, -7.8] (two-way)"
+F2 Placebo: rain tomorrow does not dim tonight,"Mixed (passes with controls, fails without)","OLS placebo -3.5 [-7.8, +0.7]; simple placebo -7.6 [-11.6, -3.5]"
+F3 Prediction: weather improves 2024 forecasts,Supported,"RF − no-weather twin -0.43 [-0.78, -0.08]; RF − baseline -0.68 [-1.34, -0.13]"
+F4 Ground truth: Accra outages show as dimming,Contradicted in Accra,"Spearman +0.26 [+0.13, +0.38], 215 nights"
+H2 Heat stress dims the next night,Not supported,"heat_stress_1d +3.9 [-1.1, +8.9]; heat_stress_3d -4.3 [-9.6, +1.1]; dose-response: no"
