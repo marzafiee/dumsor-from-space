@@ -355,7 +355,7 @@ def fetch_power(cities, path, start=WEATHER_START, end=END, refresh=False):
     """
     path = Path(path)
     if path.exists() and not refresh:
-        print("using cached weather:", path)
+        print("using cached weather:", f"{path.parent.name}/{path.name}")   # short path, no user folder
         return path
     from pyclimextract.sources import extract_power        # only needed for a refresh
     windows = pd.DataFrame({"point_id": cities["city"], "lat": cities["lat"], "lon": cities["lon"],
