@@ -16,7 +16,7 @@ I followed Ghana's 16 regional capitals for 881 nights (July 2022 to December 20
 
 - **Heavy rain is followed by a short dip in night light.** The night after a heavy-rain day is **15.9 points dimmer** than the city's own recent normal (95% CI −21.6 to −10.2), holding city, month and cloud cover fixed. The dip grows with the amount of rain, gets *stronger* on cleaner nights, and is gone two to three days later. It is clearest inland and in the north.
 - **Heat stress shows nothing.** Both heat effects cross zero and point in opposite directions (+3.9, p = 0.13; −4.3, p = 0.12).
-- **Weather barely helps prediction.** On the unseen year 2024, the best model (a random forest) misses by 24.64 points on average, against 25.32 for a simple city × month baseline. R² stays under 0.1.
+- **Weather helps prediction a little.** On the unseen year 2024, the best model (a random forest) misses by 24.64 points on average, against 25.32 for a simple city × month baseline. The gain is small but its bootstrap interval excludes zero; R² stays under 0.1.
 - **The satellite is not an outage meter.** In Accra, more GridWatch outage hours went with slightly *brighter* nights (Spearman +0.26, 215 nights). In spring 2024, outage hours were 2.7 times those of spring 2023, yet Accra was 3.6% brighter.
 
 All effects are associations from observational data, not proof of cause.
@@ -41,10 +41,10 @@ The tests were written down before modelling (F1 to F4), and the notebook scores
 
 | Test | Result | Evidence |
 |---|---|---|
-| **F1 Direction:** heavy rain dims the next night | Supported, as a satellite signal | −15.9 [−21.6, −10.2], errors clustered by city; two-way clustering `[run to fill]` |
+| **F1 Direction:** heavy rain dims the next night | Supported, as a satellite signal | −15.9 [−21.6, −10.2], errors clustered by city; two-way clustering −24.1 to −7.8 |
 | **F2 Placebo:** rain *tomorrow* does not dim tonight | Mixed: passes with controls, fails without | OLS −3.5 [−7.8, +0.7]; simple difference −7.6 [−11.6, −3.5] |
-| **F3 Prediction:** weather improves 2024 forecasts | `[run to fill]` | Random forest beats the baseline by 0.68 MAE and its no-weather twin by 0.43; paired bootstrap CIs `[run to fill]` |
-| **F4 Ground truth:** Accra outages show as dimming | Contradicted in Accra | Spearman +0.26 (215 nights) `[run to fill: CI]` |
+| **F3 Prediction:** weather improves 2024 forecasts | Supported, but the gain is small | Random forest beats the baseline by 0.68 MAE [−1.34, −0.13] and its no-weather twin by 0.43 [−0.78, −0.08] (paired week-block bootstrap); MLR and KNN show no gain |
+| **F4 Ground truth:** Accra outages show as dimming | Contradicted in Accra | Spearman +0.26 [+0.13, +0.38] (215 nights) |
 | **H2** Heat stress dims the next night | Not supported | +3.9 (p = 0.13) and −4.3 (p = 0.12); no dose-response |
 
 ## Data
@@ -71,7 +71,7 @@ Key decisions, each explained in the notebook:
 - **Per-city thresholds.** Heavy rain is a city's top 10% of days (at least 1 mm): 9.3 mm in Wa to 15.0 mm in Sefwi Wiawso. Heat stress is the top 10% of heat-index days: 29.1 °C (Sefwi Wiawso) to 33.3 °C (Bolgatanga).
 - **Inference before prediction.** Simple differences with bootstrap CIs, then OLS with city and month fixed effects and cloud share, errors clustered by city, by night and both ways; a placebo (rain on the day *after*); an event study from two days after to five days before; cloud cut-offs, a humidity control and a "bright 11" subset.
 - **Prediction.** A no-climate, time-respecting baseline (city × month mean), MLR, KNN (with *k* chosen by `TimeSeriesSplit`) and a random forest, each compared with its own no-weather twin. MAE differences get paired, week-block bootstrap CIs.
-- **Ground truth.** GridWatch SAIDI against Accra's nightly anomaly (same day and previous day), monthly, by season, by hour of day, and with 2.5 km circles around each district.
+- **Ground truth.** GridWatch SAIDI against Accra's nightly anomaly (same day and previous day), monthly, by season, by hour of day (not run: the events export failed), and with 2.5 km circles around each district.
 
 ## Results
 
@@ -97,6 +97,7 @@ Key decisions, each explained in the notebook:
 - **Coarse, daily weather** from a ~50 km grid smooths out local storms and misses the afternoon heat peak.
 - **Selection by cloud.** Only 13.6% of nights after heavy rain are clear, against 40.5% of other nights, so the storms I can see may be the lighter ones.
 - **Ground truth only in Accra, only to August 2024**, and there it contradicted the outage reading. The inland and northern dip cannot be validated.
+- **No outage-event data.** The GridWatch outage-events export failed on nLine's side, so the hour-of-day check (do outages in progress at 01:30 show up?) was not tested. Only daily SAIDI was used.
 - **Faint towns** (about 1 nW) are mostly noise. Every result is also reported for the brighter 11.
 - **Observational design:** the rain dip is an association with controls, not proof that it comes from outages rather than the atmosphere.
 

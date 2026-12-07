@@ -248,9 +248,17 @@ def ols_effects(df, feats=FLAG_FEATS, cluster="city"):
     import statsmodels.formula.api as smf
     df = df.dropna(subset=[TARGET, "ok_frac", "city", "month", *feats])   # keeps clusters aligned with rows
     formula = f"{TARGET} ~ " + " + ".join(feats) + " + ok_frac + C(city) + C(month)"
-    fit = smf.ols(formula, data=df).fit(cov_type="cluster",
-                                        cov_kwds={"groups": cluster_groups(df, cluster)})
-    ci = fit.conf_int()
+    import warnings
+    with warnings.catch_warnings():
+        # Two-way clustered covariances can come out slightly negative for a few city or
+        # month dummies, so statsmodels warns about a sqrt of a negative number. Those are
+        # control terms whose errors are never reported; the weather features are checked below.
+        warnings.filterwarnings("ignore", message="invalid value encountered in sqrt", category=RuntimeWarning)
+        fit = smf.ols(formula, data=df).fit(cov_type="cluster",
+                                            cov_kwds={"groups": cluster_groups(df, cluster)})
+        ci = fit.conf_int()
+    if fit.bse[feats].isna().any():
+        warnings.warn(f"no valid standard error for {list(fit.bse[feats][fit.bse[feats].isna()].index)}")
     return pd.DataFrame({"feature": feats, "coef": fit.params[feats].values,
                          "se": fit.bse[feats].values,
                          "lo": ci.loc[feats, 0].values, "hi": ci.loc[feats, 1].values,
