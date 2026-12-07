@@ -1,26 +1,15 @@
-# Secrets
-.env
-
-# Environments
+# Python environment and caches
 .venv/
-venv/
-
-# Python / Jupyter
 __pycache__/
 *.pyc
+
+# Jupyter
 .ipynb_checkpoints/
 
-# Large raw satellite files (re-download with scripts/)
-data/raw/blackmarble_snpp/*
-data/raw/blackmarble_noaa20/*
-!data/raw/blackmarble_snpp/.gitkeep
-!data/raw/blackmarble_noaa20/.gitkeep
-*.h5
-*.tif
-
-# Uncomment if GridWatch terms do not allow sharing raw data
-# data/raw/gridwatch/*
-
-# OS
+# OS and editor files
 .DS_Store
 Thumbs.db
+.vscode/
+
+# Secrets (never commit keys or tokens)
+.env
