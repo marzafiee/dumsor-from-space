@@ -31,6 +31,9 @@
 
 ---
 
+> [!TIP]
+> **New to this topic?** Start with the website's [project in plain words](https://marzafiee.github.io/dumsor-from-space/#plain). It explains the whole project without statistics, and every hard term is explained in [Hard ideas, explained](https://marzafiee.github.io/dumsor-from-space/#glossary).
+
 <details open>
 <summary><b>Table of contents</b></summary>
 
@@ -226,7 +229,7 @@ dumsor-from-space/
 
 </details>
 
-See also the [Model card](MODEL_CARD.md) and [Data card](DATA_CARD.md). Short versions are in the notebook's summary and on the [website](https://marzafiee.github.io/dumsor-from-space/).
+See also the [Model card](MODEL_CARD.md) and [Data card](DATA_CARD.md). Short versions are in the notebook's summary and on the [website](https://marzafiee.github.io/dumsor-from-space/), which also has a [plain-words walkthrough](https://marzafiee.github.io/dumsor-from-space/#plain).
 
 ## AI use
 
