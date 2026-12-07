@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dumsor from Space · Eyra Inez Agbenu</title>
+<meta name="description" content="Do heavy rain and heat stress dim Ghana's regional capitals at night? NASA Black Marble night lights, NASA POWER weather and nLine GridWatch outage sensors, July 2022 to December 2024.">
+<meta property="og:title" content="Dumsor from Space">
+<meta property="og:description" content="Rain dims what the satellite sees. But in Accra, where outages were measured on the ground, the 1:30 AM image missed them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="focus">to explore <b>↑</b><b>↓</b></div>
+<div class="tip" id="tip"></div>
+
+<div class="wrap">
+<nav aria-label="Chapters">
+ <a href="#top" class="home">Dumsor from Space</a>
+ <div class="grp">The story</div>
+ <a href="#night">I · The night</a>
+ <a href="#storm">II · After the storm</a>
+ <a href="#sure">III · How sure are we</a>
+ <a href="#calendar">IV · Dumsor calendar</a>
+ <a href="#truth">V · Ground truth</a>
+ <a href="#findings">VI · What I found</a>
+ <div class="grp">How I did it</div>
+ <a href="#t-question">Question &amp; hypotheses</a>
+ <a href="#t-data">Data &amp; linkage</a>
+ <a href="#t-features">Features</a>
+ <a href="#t-hygiene">Leakage rules</a>
+ <a href="#t-eda">Exploring the data</a>
+ <a href="#t-models">Models</a>
+ <a href="#t-errors">Where it fails</a>
+ <a href="#t-challenges">Challenges</a>
+ <a href="#t-limits">Limits &amp; ethics</a>
+ <a href="#t-cards">Model &amp; data cards</a>
+ <a href="#t-repro">AI use &amp; reproducing</a>
+ <small>NASA Black Marble<br>NASA POWER<br>nLine GridWatch</small>
+</nav>
+
+<main id="top">
+<div class="clock" id="clock">It's — in Accra</div>
+<h1>Do heavy rain and heat stress dim Ghana's regional capitals at night?</h1>
+<p class="sub">Rain dims what the satellite sees. But in Accra, where outages were measured on the ground, the 1:30 AM image missed them.</p>
+
+<!-- ============================ I · THE NIGHT ============================ -->
+<div class="hero" id="night">
+ <div>
+  <p>Every night at about 1:30 AM, a NASA satellite passes over Ghana and measures how much light each town gives off. When the grid fails and the lights are still off at that moment, the satellite can see it <sup>[1]</sup>. That "still off" turned out to matter.</p>
+  <p>I followed Ghana's <a href="#t-data">16 regional capitals</a> for 30 months to see if a city got darker on the night after <a href="#t-features">heavy rain</a> or <a href="#t-features">extreme heat</a>. Then I checked the satellite against outage sensors on the ground in Accra <sup>[2]</sup>.</p>
+  <p>The short answer: the night after heavy rain, cities look about <span class="hl" id="k-rain-txt">16%</span> dimmer than usual, mostly inland and in the north. Heat shows no clear effect. But in Accra, where I could check against real outage sensors, the satellite missed both the rain outages and the 2024 dumsor.</p>
+  <div class="kpi" id="kpis"></div>
+  <p class="cap" style="margin-top:14px">Scroll for the story, or jump to <a href="#t-question">how I did it</a> ↓</p>
+ </div>
+ <div>
+  <svg id="hero" viewBox="0 0 600 640" role="img" aria-label="Map of Ghana at night with 16 glowing regional capitals"></svg>
+  <p class="cap" style="text-align:right">Fig. 1 · Typical night light of each capital, Jul 2022 to Dec 2024. Hover a city for details.</p>
+ </div>
+</div>
+<div class="read">
+ <div><h4>What it shows</h4>Each glow is one regional capital. The bigger and brighter it is, the more light the city gives off on a normal clear night. Accra and Kumasi dominate. The five newest regional capitals (Goaso, Sefwi Wiawso, Damongo, Nalerigu and Dambai) are so faint they barely register.</div>
+ <div><h4 class="st">Why it matters</h4>This is the "normal" that every later chart is measured against. It also shows a limit early on: in the faintest towns, a power cut and ordinary noise look almost the same. That's why I report results for <a href="#t-eda">the brighter 11</a> as well as all 16.</div>
+</div>
+
+<!-- ============================ II · STORM ============================ -->
+<section class="ch" id="storm">
+ <div class="num">II</div><h2>After the storm</h2>
+ <p class="lede">Drag the slider to see how much dimmer cities really were the night after different amounts of rain, compared with dry nights. Every number comes from the 5,044 clear city-nights in my data. On the right, pick a city to see its whole record.</p>
+ <div class="two">
+  <div>
+   <label class="rng" for="rain">Rain the day before: <output id="rainOut">25 mm</output></label>
+   <input type="range" id="rain" min="0" max="80" step="1" value="25" aria-label="Rain the day before, in millimetres">
+   <div class="ticks"><span>0</span><span>20</span><span>40</span><span>60</span><span>80 mm</span></div>
+   <div class="maps" style="margin-top:14px">
+    <div><svg id="m1" viewBox="0 0 260 300" aria-label="Ghana on a dry night"></svg><p class="cap">A dry night</p></div>
+    <div><svg id="m2" viewBox="0 0 260 300" aria-label="Ghana after rain"></svg><p class="cap" id="m2cap">After 25 mm of rain</p></div>
+   </div>
+  </div>
+  <div>
+   <div class="pills" id="cityPills"></div>
+   <svg id="line" viewBox="0 0 560 330" role="img" aria-label="Night light anomaly over time for the selected city"></svg>
+   <p class="cap" id="lineCap">Fig. 3 · Accra's night light compared with its own recent normal.</p>
+  </div>
+ </div>
+ <div class="read">
+  <div><h4>What it shows</h4><b>Left:</b> the average night after rain in each band, minus the average dry night. Light rain changes almost nothing. From about 10 mm the nights get clearly dimmer, and after 20 mm or more they are around 18 points dimmer. These are averages over many nights, not a forecast for any single night, and the 40 mm+ band has only 6 nights. <b>Right:</b> each faint dot is one clear night. The line is a two-week average, and 0% means "as bright as this city usually is". Gold ticks mark heavy-rain days. The shaded band is the first half of 2024, when Accra's outages peaked.</div>
+  <div><h4 class="st">Why it matters</h4>More rain, more dimming: a steady pattern like this is harder to explain away as chance than a single yes/no comparison. But look at Accra in the shaded band: the line does not drop, even though GridWatch sensors recorded almost three times more outage hours than a year earlier (<a href="#truth">chapter V</a>). Pick Tamale or Kumasi to see the cities where the rain dips are clearest.</div>
+ </div>
+</section>
+
+<!-- ============================ III · SURE ============================ -->
+<section class="ch" id="sure">
+ <div class="two">
+  <div>
+   <div class="num">III</div><h2>How sure are we</h2>
+   <p class="lede" style="font-size:16px">Each row is one type of weather. The dot is my best estimate of how much it changes a city's brightness, and the line is the 95% range. Gold rows are clear of zero, so the effect is unlikely to be chance.</p>
+   <div class="pills" id="fxPills"><button class="pill on" data-g="all 16">All 16 capitals</button><button class="pill" data-g="bright 11">Brighter 11 only</button></div>
+   <svg id="fx" viewBox="0 0 540 300" role="img" aria-label="Weather effects with 95% intervals"></svg>
+  </div>
+  <div>
+   <div class="read one" style="margin-top:118px">
+    <div><h4>What it shows</h4>Heavy rain the day before is the clear signal: <span class="hl" id="fx-rain">−15.9%</span>, holding city, month and cloud fixed. The 3-day rain row is <i>positive</i>: two to three days after a storm, cities are a bit brighter than usual, so the dip is short and then bounces back. Heat crosses zero on both windows. The <i>placebo</i> row is rain on the <i>next</i> day, which can't cause tonight's dimming. It crosses zero, but it isn't exactly zero, and without controls it was about half the real effect, so I call it borderline. Rain comes in spells, so "rain tomorrow" often means "rain yesterday" too.</div>
+    <div style="margin-top:16px"><h4 class="st">Why it matters</h4>This is the core test of my hypotheses. <b>H1 (storms):</b> supported for the night after heavy rain, and it survives every check I tried: stricter and looser cloud cut-offs (−9.7, −15.9, −20.4), adding humidity (−15.4) and dropping the faint towns ("Brighter 11": −17.3). <b>H2 (heat):</b> not supported. The rebound means the dimming lasts hours, not days, which fits quick trips and repairs, or partly wet air on the first night.</div>
+   </div>
+  </div>
+ </div>
+ <div id="es-block" hidden style="margin-top:44px">
+  <h3>How long does the dip last?</h3>
+  <p class="lede" style="font-size:16px">An event study: one regression with a heavy-rain flag for every day from two days <i>after</i> the night to five days before it, with the same controls. Rain that has not fallen yet cannot dim tonight, so the points left of the dashed line should sit on zero.</p>
+  <div class="pills" id="esPills"><button class="pill on" data-c="twoway">Errors grouped by city and night</button><button class="pill" data-c="date">By night</button><button class="pill" data-c="city">By city</button></div>
+  <svg id="es" viewBox="0 0 560 270" role="img" aria-label="Event study: change in brightness by the day the heavy rain fell"></svg>
+  <p class="cap">Fig. 4b · Change in tonight's brightness (% points, 95% range) when heavy rain fell on each day. D = the day the image is dated (it is taken at about 1:30 AM, before most of that day's rain).</p>
+  <div class="read">
+   <div><h4>What it shows</h4><span id="es-txt"></span></div>
+   <div><h4 class="st">Why it matters</h4>If rain only "dimmed" cities because wet seasons are dim, rain on <i>later</i> days would look just as strong. A dip that sits on the first night and then fades is what a short-lived effect of the storm itself looks like. Grouping errors by night as well as by city matters, because one storm hits many cities at once.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============================ IV · CALENDAR ============================ -->
+<section class="ch" id="calendar">
+ <div class="num">IV</div><h2>Dumsor calendar</h2>
+ <p class="lede">Each row is a city and each square is one week. The brighter the square, the dimmer that city was that week compared with its normal. Hover to see the week.</p>
+ <svg id="cal" viewBox="0 0 1000 360" role="img" aria-label="Weekly dimming calendar for 16 cities"></svg>
+ <div class="read">
+  <div><h4>What it shows</h4>Dimming is not evenly spread. It clusters in the middle of each year: June to August in both 2023 and 2024, when across all cities the average night was 10 to 21 points below normal. March 2024, the peak of Accra's outages, is one of the <i>brighter</i> months. Scattered single squares are short, local events. Rows that are empty for weeks are rainy spells with no clear nights at all.</div>
+  <div><h4 class="st">Why it matters</h4>I expected the 2024 dumsor to light up as a national column here. It doesn't. The mid-year pattern repeats in both years and follows the rainy season, not the supply crisis. That points to the atmosphere (wet air, haze, thin cloud) as a big driver of what the satellite sees, and it is why I needed the ground-truth check in the next chapter.</div>
+ </div>
+</section>
+
+<!-- ============================ V · TRUTH ============================ -->
+<section class="ch" id="truth">
+ <div class="two">
+  <div>
+   <div class="num">V</div><h2>Ground truth</h2>
+   <p class="lede" style="font-size:16px">Can a satellite really see an outage? nLine's GridWatch sensors sit in homes and shops in 7 Accra districts and record when the power is off. I compared their outage hours with how bright Accra looked from space, night by night and month by month.</p>
+   <div class="kpi" style="margin-top:0"><div><b class="a" id="gt-r">ρ = +0.26</b>outages vs brightness<br>(215 nights)</div><div><b id="gt-x">×2.7</b>outage hours,<br>spring 2024 vs 2023</div><div><b id="gt-b">+3.6%</b>Accra brightness,<br>same months</div></div>
+  </div>
+  <div>
+   <svg id="gt" viewBox="0 0 560 300" role="img" aria-label="GridWatch outage hours vs satellite dimming in Accra"></svg>
+   <p class="cap">Fig. 6 · Gold bars: outage hours per customer per day (SAIDI), monthly mean across 7 districts. Grey line: Accra's raw brightness on clear nights (nW/cm²/sr). Hover a month for numbers.</p>
+  </div>
+ </div>
+ <div class="read">
+  <div><h4>What it shows</h4>The opposite of what I expected. Outages jumped in March to May 2024, 3 to 4 times their usual level, yet Accra stayed as bright as ever. Night by night, more outage hours went with slightly <i>brighter</i> nights (ρ = +0.26). Accra's brightness follows its own yearly cycle instead: lowest in July and August, the rainy season, when outages were normal. Heavy-rain days <i>do</i> have more outages here: the sensors record about 80% more outage time on heavy-rain days (+0.45 hours per customer). The satellite shows no dip after them.</div>
+  <div><h4 class="st">Why it matters</h4>Everything in this story assumed "dimmer = outage". In Accra, that fails. My best explanation is timing: the sensors count the whole day, but the satellite sees one moment at 1:30 AM. Outages during a storm or in the evening may be over by then, and backup generators and solar keep many lights on. So the satellite is a measure of <i>night light at 1:30 AM</i>, not of dumsor. Whether it works better inland, where the rain dips are strongest, I can't test: there are no sensors there.</div>
+ </div>
+ <div id="hours-block" hidden style="margin-top:44px">
+  <h3>When do Accra's outages happen?</h3>
+  <div class="two">
+   <div>
+    <svg id="hours" viewBox="0 0 560 270" role="img" aria-label="Share of outage time by hour of day in Accra"></svg>
+    <p class="cap">Fig. 6b · Share of all GridWatch outage time in each hour of the day (Ghana time, GMT). The gold bar is the overpass hour. The dotted line is what an even spread would give (4.2% an hour).</p>
+   </div>
+   <div class="read one" style="margin-top:0">
+    <div><h4>What it shows</h4><span id="hours-txt"></span></div>
+    <div style="margin-top:14px"><h4 class="st">Why it matters</h4>The satellite only sees outages that are still going on at about 1:30 AM. If most outage time falls in the evening and most outages are over within hours, the image misses them by design. That is a limit of a single night-time snapshot, not proof that outages leave no trace.</div>
+   </div>
+  </div>
+ </div>
+ <div id="district-block" hidden style="margin-top:44px">
+  <h3>Smaller circles: one per GridWatch district</h3>
+  <div class="two">
+   <div>
+    <svg id="dist" viewBox="0 0 560 260" role="img" aria-label="Correlation between each district's night light and its outage hours"></svg>
+    <p class="cap">Fig. 6c · Spearman correlation between each district's 2.5 km night-light anomaly and that district's outage hours (95% range). Below 0 = more outages, dimmer nights.</p>
+   </div>
+   <div class="read one" style="margin-top:0"><div><h4>What it shows</h4><span id="dist-txt"></span></div>
+    <div style="margin-top:14px"><h4 class="st">Why it matters</h4>Accra's 10 km circle averages many neighbourhoods, so rotating load shedding could cancel out. Small circles test that explanation directly. The district centres are approximate, so this is a check, not a final answer.</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============================ VI · FINDINGS ============================ -->
+<section class="ch" id="findings">
+ <div class="num">VI</div><h2>What I found</h2>
+ <div class="verdict">
+  <div class="v-sup"><b>Supported</b>Heavy rain the day before goes with cities about 16% dimmer the next night (95% range −21.6 to −10.2). Clearest inland and in the north. It survives cloud cut-offs, humidity and dropping the faint towns, and more rain brings more dimming.</div>
+  <div class="v-weak"><b>Mixed</b>The dip lasts about a night, then bounces back. The placebo is borderline. Weather barely helps predict 2024: it made the linear model <i>worse</i> (MAE 25.6 → 25.8), and the best model, a random forest, beats a simple average by only 0.7 points.</div>
+  <div class="v-con"><b>Not supported</b>Heat stress (H2) has no clear effect. And in Accra, the satellite did not see real outages: not the rain outages, and not the 2024 dumsor, when outages nearly tripled.</div>
+ </div>
+ <p class="prose">So what can you see from space? A short, real dip in night light after heavy rain, especially in inland and northern cities (Fig. 1, hover for each city's effect). What you can't see, at least in Accra, is dumsor itself: a 1:30 AM snapshot misses outages that happen in the day or evening, or that are fixed within hours. Planners should not use night lights alone to track outages, or to decide where to send repair crews. The open question is whether inland towns dim because their outages last into the night. Answering it needs hourly outage data outside Accra.</p>
+ <div id="verdict-block" hidden style="margin-top:30px">
+  <h3>The falsification tests, scored by the notebook</h3>
+  <p class="lede" style="font-size:16px">I wrote these tests down before modelling. The notebook scores them from its own results, so this table updates itself when the data changes.</p>
+  <table id="verdictTab"><thead><tr><th>Test</th><th>Verdict</th><th>Evidence (95% ranges)</th></tr></thead><tbody></tbody></table>
+ </div>
+</section>
+
+<!-- ======================================================================
+     TECHNICAL
+     ====================================================================== -->
+<section class="ch" id="t-question" style="margin-top:150px">
+ <div class="num">HOW I DID IT · 1</div><h2>Question &amp; hypotheses</h2>
+ <div class="two prose" style="max-width:none">
+  <div>
+   <p><b>Question.</b> Do heavy-rain and heat-stress days dim Ghana's regional capitals on the next clear nights, beyond each city's own seasonal pattern?</p>
+   <p><b>Unit of observation.</b> One city on one clear, high-quality night.</p>
+   <p><b>Target.</b> The dimming anomaly: tonight's radiance as a % difference from the median of that city's previous 30 clear nights. It is continuous, so this is a regression problem.</p>
+  </div>
+  <div>
+   <p><b>H1 · Storms.</b> Wind and rain damage lines and transformers, so cities dim in the 1 to 3 days after heavy rain.</p>
+   <p><b>H2 · Heat.</b> Heat-index streaks push air-conditioning demand up, which leads to load shedding and dimming.</p>
+   <p><b>What would prove me wrong.</b> Weather effects with 95% intervals that cross 0, a placebo as large as the real effect, or weather models that don't beat the no-weather models on 2024.</p>
+  </div>
+ </div>
+</section>
+
+<section class="ch" id="t-data">
+ <div class="num">HOW I DID IT · 2</div><h2>Data &amp; linkage</h2>
+ <table>
+  <thead><tr><th>Source</th><th>Role</th><th>Resolution</th><th>Access</th></tr></thead>
+  <tbody>
+   <tr><td>NASA Black Marble VNP46A2</td><td>Outcome: nightly radiance, BRDF-corrected, not gap-filled</td><td>Daily, ~450 m pixels</td><td>Google Earth Engine</td></tr>
+   <tr><td>NASA POWER via PyClimExtract</td><td>Features: rain, temperature, humidity → heat index</td><td>Daily, ~50 km grid</td><td>Cached as CSV</td></tr>
+   <tr><td>nLine GridWatch</td><td>Validation: daily SAIDI, 7 Accra districts</td><td>Daily, Jul 2022 to Aug 2024 overlap</td><td>Dashboard download (API key)</td></tr>
+  </tbody>
+ </table>
+ <div class="two prose" style="max-width:none;margin-top:18px">
+  <div>
+   <h3>How places were matched</h3>
+   <p>Each capital is a circle around its centre. Radiance is the mean of the high-quality pixels inside it. Weather is the POWER grid cell that contains the centre point. Because the cells are ~50 km wide, nearby capitals could in principle share one; the notebook's linkage audit checks for identical rain series.</p>
+   <h3>How dates were matched</h3>
+   <p>The image dated D is taken at about 1:30 AM on day D, before most of day D's weather happens. So night D only sees weather from <b>D−1 and earlier</b>. GridWatch days are in GMT, which is also Ghana's time zone, so no offset was needed.</p>
+  </div>
+  <div>
+   <h3>What's missing</h3>
+   <p>A night counts only if at least 50% of the circle is clear and high quality. Rainy months lose the most nights, because rain brings cloud. That is a bias I discuss under <a href="#t-limits">limits</a>. Separately, 34 of the 915 dates have no image in Earth Engine at all, for any city.</p>
+   <div id="missing"></div>
+   <p class="cap">Every city has the same 881 calendar nights. The share kept as clear varies by city and by season.</p>
+  </div>
+ </div>
+</section>
+
+<section class="ch" id="t-features">
+ <div class="num">HOW I DID IT · 3</div><h2>Features</h2>
+ <div class="two" style="max-width:none">
+  <div class="prose">
+   <p><b>Heavy rain</b> = a day in that city's top 10% for rainfall, with a minimum of 1 mm. The cut is per city because 20 mm is ordinary in Takoradi but rare in Bolgatanga.</p>
+   <p><b>Heat stress</b> = a day in the city's top 10% for heat index. I used the US National Weather Service formula, which combines temperature and humidity into one "feels like" number. Heat is about how hot people feel, which is what drives fans and air-conditioning.</p>
+   <p><b>Windows</b> of 1 and 3 days, always ending the day before the night. I also include running totals (rain over 1 and 3 days, maximum heat index) so the models can use more than a yes/no flag.</p>
+   <p><b>Controls:</b> cloud share (<code>ok_frac</code>), season as a circle (<code>month_sin</code>, <code>month_cos</code>, so December sits next to January) and city as one-hot columns.</p>
+   <p><b>Placebo:</b> heavy rain on the day <i>after</i> the night. It can't cause dimming, so it should come out at 0.</p>
+  </div>
+  <div>
+   <div class="codehead">src/dumsor.py · weather_features() <span>excerpt</span></div>
+<pre><code><span class="c"># Thresholds come from training years only, so the test year stays unseen.</span>
+train = w[w[<span class="s">"date"</span>] &lt;= train_end]
+rain_cut = train.groupby(<span class="s">"city"</span>)[<span class="s">"tp_mm"</span>].quantile(pct).clip(lower=MIN_RAIN_MM)
+heat_cut = train.groupby(<span class="s">"city"</span>)[<span class="s">"hi_c"</span>].quantile(pct)
+w[<span class="s">"heavy_rain"</span>] = (w[<span class="s">"tp_mm"</span>] &gt;= w[<span class="s">"city"</span>].map(rain_cut)).astype(int)
+
+g = w.groupby(<span class="s">"city"</span>)
+<span class="k">for</span> n <span class="k">in</span> lags:
+    past = <span class="k">lambda</span> s, how: getattr(s.shift(1).rolling(n), how)()   <span class="c"># start at D-1</span>
+    w[f<span class="s">"rain_sum_{n}d"</span>] = g[<span class="s">"tp_mm"</span>].transform(<span class="k">lambda</span> s: past(s, <span class="s">"sum"</span>))
+    w[f<span class="s">"heavy_rain_{n}d"</span>] = g[<span class="s">"heavy_rain"</span>].transform(<span class="k">lambda</span> s: past(s, <span class="s">"max"</span>))</code></pre>
+<pre class="out"><code id="thrOut">thresholds (training years only), range across the 16 cities
+heavy rain:  9.3 mm (Wa)            to 15.0 mm (Sefwi Wiawso)
+heat stress: 29.1 °C (Sefwi Wiawso) to 33.3 °C (Bolgatanga)</code></pre>
+  </div>
+ </div>
+</section>
+
+<section class="ch" id="t-hygiene">
+ <div class="num">HOW I DID IT · 4</div><h2>Leakage rules</h2>
+ <div class="two" style="max-width:none">
+  <div class="prose">
+   <p>The easiest way to get a great-looking result that's wrong is to let the future leak into the past. These rules were fixed before I fitted anything:</p>
+   <ul class="rules">
+    <li>Train on Jul 2022 to Dec 2023. Test on all of 2024. Nothing is tuned on 2024.</li>
+    <li>The baseline for each night uses only clear nights <b>before</b> it (<code>shift(1)</code>).</li>
+    <li>Rain and heat cut-offs, scalers and KNN's <i>k</i> are fitted on training years only.</li>
+    <li>KNN's <i>k</i> is chosen with time-ordered cross-validation (<code>TimeSeriesSplit</code>), never random folds.</li>
+    <li>Same-day weather is renamed so it can't slip into a model by accident.</li>
+    <li>Missing stays missing (NaN), never 0. Extreme anomalies are capped at ±100% for models only.</li>
+   </ul>
+  </div>
+  <div>
+   <div class="codehead">src/dumsor.py · night_table() <span>excerpt</span></div>
+<pre><code><span class="c"># Baseline uses clear nights only, and only nights BEFORE tonight (shift 1).</span>
+c = t[t[<span class="s">"clear_night"</span>]].copy()
+c[<span class="s">"baseline"</span>] = c.groupby(<span class="s">"city"</span>)[<span class="s">"ntl_ok_mean"</span>].transform(
+    <span class="k">lambda</span> s: s.shift(1).rolling(base_n, min_periods=base_min).median())
+c[<span class="s">"baseline"</span>] = c[<span class="s">"baseline"</span>].where(c[<span class="s">"baseline"</span>] &gt; 0.1)  <span class="c"># avoid dividing by ~0</span>
+c[<span class="s">"anomaly_pct"</span>] = 100 * (c[<span class="s">"ntl_ok_mean"</span>] - c[<span class="s">"baseline"</span>]) / c[<span class="s">"baseline"</span>]</code></pre>
+   <div class="codehead">notebooks/dumsor_from_space.ipynb · B4 · split by time, not at random</div>
+<pre><code>train = u[u[<span class="s">"split"</span>] == <span class="s">"train"</span>].sort_values(<span class="s">"date"</span>)   <span class="c"># Jul 2022 to Dec 2023</span>
+test = u[u[<span class="s">"split"</span>] == <span class="s">"test"</span>]                          <span class="c"># all of 2024</span></code></pre>
+<pre class="out" style="border-top:1px solid var(--faint)"><code>train nights: 2787 | test nights: 2257</code></pre>
+  </div>
+ </div>
+</section>
+
+<section class="ch" id="t-eda">
+ <div class="num">HOW I DID IT · 5</div><h2>Exploring the data</h2>
+ <div class="two">
+  <div>
+   <svg id="hist" viewBox="0 0 520 260" role="img" aria-label="Distribution of the dimming anomaly"></svg>
+   <p class="cap">Fig. 7 · Distribution of the dimming anomaly, all clear city-nights.</p>
+   <div class="read one"><div><h4>What it shows</h4>Most nights sit close to 0%, so the baseline is doing its job. But the shape is lopsided: a long tail to the <i>bright</i> side, and a spike at +100%, where I cap extreme values. For the brighter 11, the median night is +2.4% and the spread is about 29 points; for the five faint towns it is about 43. That's why I cap anomalies at ±100% for the models, report medians as well as means, and give results for the brighter 11 separately.</div></div>
+  </div>
+  <div>
+   <svg id="clear" viewBox="0 0 520 300" role="img" aria-label="Clear nights per city, north to south"></svg>
+   <p class="cap">Fig. 8 · Clear nights kept per city, sorted from north to south.</p>
+   <div class="read one"><div><h4>Physical sanity check</h4>The northern capitals keep about 390 clear nights each; the forest belt keeps only about 255 to 265. That matches the north's single, shorter rainy season. If this had come out the other way, I'd have suspected the cloud mask. It also means storms in the south are <i>under-observed</i>, because the night after rain is often cloudy.</div></div>
+  </div>
+ </div>
+ <div id="sanity-block" hidden style="margin-top:40px">
+  <h3>North vs coast: does the data match Ghana's climate?</h3>
+  <div class="two">
+   <div>
+    <div class="pills" id="zonePills"><button class="pill on" data-v="rain_mm">Rain</button><button class="pill" data-v="clear_share">Clear nights</button><button class="pill" data-v="heat_index_c">Heat index</button></div>
+    <svg id="zones" viewBox="0 0 520 260" role="img" aria-label="Monthly rain, clear nights and heat index by climate zone"></svg>
+    <p class="cap" id="zonesCap">Fig. 8b · Average daily rain by month and zone, Jul 2022 to Dec 2024 (NASA POWER).</p>
+   </div>
+   <div>
+    <table id="sanityTab"><thead><tr><th>What Ghana's climate says</th><th>Check</th><th>Evidence</th></tr></thead><tbody></tbody></table>
+    <p class="cap">If any of these failed, I would suspect the join or the cloud mask before trusting a model.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="ch" id="t-models">
+ <div class="num">HOW I DID IT · 6</div><h2>Models</h2>
+ <div class="two" style="max-width:none">
+  <div class="prose">
+   <p><b>Why these models (ISLP Ch. 2 and 3).</b> The target is continuous, so this is regression. <b>Multiple linear regression</b> is simple and easy to explain: each coefficient is "% change in brightness", which is what a planner needs. <b>KNN</b> is the flexible option. It makes no assumption about shape and learns from the most similar past nights. <b>Random forest</b> checks whether thresholds or interactions, like "only very heavy rain matters" or "rain matters in the north", add anything.</p>
+   <p><b>Baselines.</b> A city × month average from training, plus the linear model and the forest with <i>no</i> weather. The fair test of "does weather help" is each model against its own no-weather version.</p>
+   <p><b>Bias and variance.</b> MLR has high bias: it can only draw straight lines, but it's stable. KNN with small <i>k</i> has high variance: at <i>k</i> = 5 its validation error was about 30 points, and it fell to about 27 by <i>k</i> = 25, then flattened. Time-ordered cross-validation picked <i>k</i> = 200. The forest uses at least 30 nights per leaf; its training error is lowest (23.3) and its gap to 2024 is the largest (+1.4), so it overfits a little, but it is still best on 2024. Every model misses by about 23 to 26 points on <i>both</i> training and test data. The limit is noise and missing causes, not the choice of model.</p>
+  </div>
+  <div>
+   <svg id="mae" viewBox="0 0 520 290" role="img" aria-label="Test error by model"></svg>
+   <p class="cap">Fig. 9 · Average miss on 2024 (MAE, % points). Shorter is better. The dashed line is the baseline.</p>
+   <div class="read one"><div><h4>What it shows</h4>All the models are close. Adding weather made the linear model slightly <i>worse</i> (<span id="mae-nw">25.6</span> → <span id="mae-w">25.8</span>), and both linear models lose to the simple baseline. Weather helps only the forest (25.1 → 24.6), which can use thresholds and interactions. R² stays below 0.1 for every model. <h4 class="st" style="margin-top:10px">Why it matters</h4>The rain effect in chapter III is real on average, but heavy-rain nights are rare (about 1 in 35) and most dimming has other causes. So weather is a weak tool for predicting which nights will be dim in a new year. For explaining the effect I'd use the regression; for prediction, nothing here is good enough to act on.</div></div>
+  </div>
+ </div>
+ <div id="boot-block" hidden style="margin-top:30px">
+  <h3>Is the forest's lead real?</h3>
+  <div class="two">
+   <div>
+    <svg id="boot" viewBox="0 0 540 230" role="img" aria-label="Paired bootstrap of the difference in 2024 error between models"></svg>
+    <p class="cap">Fig. 9b · MAE of the first model minus MAE of the second, on the same 2024 nights, with 95% ranges from resampling whole weeks 2,000 times. Left of 0 = the first model is better.</p>
+   </div>
+   <div class="read one" style="margin-top:0"><div><h4>What it shows</h4><span id="boot-txt"></span></div>
+    <div style="margin-top:14px"><h4 class="st">Why it matters</h4>A gap of a fraction of a point could be luck. Scoring both models on the same nights and resampling weeks (one storm hits many cities in the same week) shows whether a gain survives. This is test F3: weather has to beat both the location-only baseline and the model's own no-weather twin.</div></div>
+  </div>
+ </div>
+ <div class="codehead" style="margin-top:26px">notebooks/dumsor_from_space.ipynb · D2 · KNN with time-ordered cross-validation</div>
+<pre><code>knn = GridSearchCV(make_pipeline(prep(with_weather), KNeighborsRegressor()),
+                   {<span class="s">"kneighborsregressor__n_neighbors"</span>: [5, 10, 25, 50, 100, 200, 300, 400]},
+                   cv=TimeSeriesSplit(n_splits=5), scoring=<span class="s">"neg_mean_absolute_error"</span>)
+knn.fit(train[with_weather + [<span class="s">"city"</span>]], y_tr)</code></pre>
+<pre class="out"><code id="metOut"></code></pre>
+</section>
+
+<section class="ch" id="t-errors">
+ <div class="num">HOW I DID IT · 7</div><h2>Where it fails</h2>
+ <p class="lede">The 10 nights in 2024 the random forest got most wrong, across all 16 cities, and how its error varies from place to place.</p>
+ <table id="worst"><thead><tr><th>Night</th><th>City</th><th class="n">Actual</th><th class="n">Predicted</th><th class="n">Rain day before</th><th class="n">Clear share</th></tr></thead><tbody></tbody></table>
+ <div class="read">
+  <div><h4>What it shows</h4>Every one of the worst misses goes the same way: the night was much <i>brighter</i> than predicted, most at the +100% cap. Nine of the ten are faint towns (Damongo, Nalerigu, Sefwi Wiawso), and seven fall in late August to September, the north's peak rainy season. Most were clear nights (clear share 0.83 or more), so cloud edges are not the main cause. My best guess: in a town giving off about 1 nW, hazy wet-season nights pull the baseline down, and one clean night then reads as +100%.</div>
+  <div><h4 class="st">Why it matters</h4>The model's concrete failure: on Damongo, 28 August 2024, after 6.3 mm of rain, it predicted −15% and the night came out +98%. It can't see sudden jumps, and it fails most in the places with the least light.</div>
+ </div>
+ <div class="two" style="margin-top:22px">
+  <div>
+   <svg id="cityErr" viewBox="0 0 520 330" role="img" aria-label="Average 2024 error by city"></svg>
+   <p class="cap">Fig. 10 · Average miss on 2024 by city (MAE, % points). Gold: random forest. Grey tick: baseline. Italic: the five faint towns.</p>
+  </div>
+  <div class="read one" style="margin-top:0">
+   <div><h4>Spatial bias</h4>The average miss roughly doubles from Sunyani (17.3) to Damongo (37.8), and the four worst cities are all faint towns. In Dambai, Sefwi Wiawso and Damongo the model expects nights to be dimmer than they turn out, so it would raise false alarms there. Accra is almost unbiased.</div>
+   <div style="margin-top:14px"><h4 class="st">Risk for a decision-maker</h4>This tool is least reliable in small northern and forest towns, which have the least independent outage data, so they're where someone might lean on satellite estimates most. It should not be used to rank towns or send repair crews without local checks.</div>
+  </div>
+ </div>
+</section>
+
+<section class="ch" id="t-challenges">
+ <div class="num">HOW I DID IT · 8</div><h2>Challenges &amp; decisions</h2>
+ <div id="quirks">
+  <div class="quirk"><div><b>77 GB per tile</b><div class="t">Data size</div></div><div>Downloading 2018 to 2024 Black Marble tiles would have taken days. I switched to Google Earth Engine, which computes the same NASA product on Google's servers, so only a small city-night table is saved. I shortened the window to Jul 2022 to Dec 2024, which still covers GridWatch and the 2024 dumsor.</div></div>
+  <div class="quirk"><div><b>Gap-filled or not</b><div class="t">Outcome choice</div></div><div>Black Marble offers a gap-filled layer that copies older values into cloudy pixels. That could hide exactly the outages I'm looking for, so I used the BRDF-corrected layer and accepted losing cloudy nights.</div></div>
+  <div class="quirk"><div><b>Rain brings cloud</b><div class="t">Real data quirk</div></div><div>The night after heavy rain is more likely to be cloudy, so it gets dropped. The nights I <i>do</i> see after rain are a biased sample. I control for cloud share (<code>ok_frac</code>) and test cut-offs of 25%, 50% and 80% clear. The rain effect got <i>stronger</i> on cleaner nights (−9.7, −15.9, −20.4), the opposite of what leftover cloud would do.</div></div>
+  <div class="quirk"><div><b>A 4 °C cliff</b><div class="t">Real data quirk</div></div><div>The simple heat-index formula switches equations at 26.7 °C (80 °F), so the "feels like" value jumps. In Accra, 1 June 2022 at 26.64 °C gave a heat index of 26.64 °C; the next day, at 27.19 °C, it gave 30.84 °C. A 0.55 °C warmer day looked 4.2 °C hotter, which would have pushed many coastal days over the heat-stress cut-off at once. I switched to the full National Weather Service method, which moves smoothly (29.37 → 30.91 °C).</div></div>
+  <div class="quirk"><div><b>750.9 mm in one day</b><div class="t">Real data quirk</div></div><div>NASA POWER reports 750.9 mm of rain in Damongo on 12 August 2022, more than 50 times its heavy-rain cut-off and far above any plausible daily total. I kept it (it is flagged as heavy rain either way) and checked that it never reaches a model row: the nights after it were all cloudy.</div></div>
+  <div class="quirk"><div><b>Timestamps in milliseconds</b><div class="t">GridWatch</div></div><div>GridWatch's <code>time</code> column is a count of milliseconds since 1970, not a date. Read naively, every day lands in January 1970. I fixed it with <code>pd.to_datetime(…, unit="ms")</code>.</div></div>
+  <div class="quirk"><div><b>Korle-Bu had 15 days</b><div class="t">GridWatch</div></div><div>My first download was a single district with only 15 days of data. I re-downloaded all districts and averaged across them. Averaging, not summing, means days with more reporting districts don't look worse.</div></div>
+  <div class="quirk"><div><b>Brighter during dumsor</b><div class="t">Validation surprise</div></div><div>I expected Accra to dim in early 2024. Instead, outage hours nearly tripled and Accra got 3.6% brighter than the same months a year earlier. Rather than drop the check, I added two follow-up tests: rain against outages (heavy-rain days do have more outages) and a humidity control (it doesn't explain the dip). Together they changed my conclusion from "the satellite sees dumsor" to "the satellite sees night light at 1:30 AM".</div></div>
+  <div class="quirk"><div><b>34 missing dates</b><div class="t">Real data quirk</div></div><div>Earth Engine has no Black Marble image at all for 34 of the 915 dates, for every city at once. These are logged as missing, never filled, so the record has 881 nights per city.</div></div>
+  <div class="quirk"><div><b>Five faint capitals</b><div class="t">Signal vs noise</div></div><div>Goaso, Sefwi Wiawso, Damongo, Nalerigu and Dambai give off around 1 nW. At that level, noise looks like dimming. I kept them but report every result for the brighter 11 too.</div></div>
+ </div>
+</section>
+
+<section class="ch" id="t-limits">
+ <div class="num">HOW I DID IT · 9</div><h2>Limits &amp; ethics</h2>
+ <div class="two prose" style="max-width:none">
+  <div>
+   <ul>
+    <li><b>Associated with, not caused by.</b> Rain often comes with wind, lightning and wet air, and I can't fully separate them. Daily humidity didn't explain the dip, but it is a 50 km daily average, not the air at 1:30 AM.</li>
+    <li><b>One moment a night.</b> The satellite sees 1:30 AM only. Daytime and evening outages are invisible.</li>
+    <li><b>Ground truth in Accra only, and there it failed.</b> GridWatch showed real outages, from rain and from the 2024 dumsor, that the satellite did not pick up. For the north, where the rain dips are strongest, "dimmer = outage" remains untested.</li>
+    <li><b>Coarse weather.</b> One ~50 km cell per city misses local storms.</li>
+   </ul>
+  </div>
+  <div>
+   <ul>
+    <li><b>Spatial bias.</b> Brighter, richer cities have stronger signals. Model errors double in the faint towns, so the places with the least light, and often the least data, get the least reliable answers.</li>
+    <li><b>Risk if used directly.</b> A planner reading "no dimming" as "no outage" would have missed Accra's entire 2024 dumsor. Night lights should support decisions, not make them.</li>
+    <li><b>Next steps.</b> Pixel-level anomalies instead of a circle mean, so small outages are not drowned out by street lighting. Ground truth outside Accra, such as ECG load-shedding schedules. A second overpass (NOAA-20), night-time humidity and aerosol data, and a longer record back to 2012 that covers the 2012 to 2016 dumsor.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="ch" id="t-cards">
+ <div class="num">HOW I DID IT · 10</div><h2>Model &amp; data cards</h2>
+ <div class="two" style="max-width:none">
+  <div>
+   <h3 style="margin-top:0">Model card</h3>
+   <table class="card"><tbody>
+    <tr><td>Model</td><td>Random forest regressor (scikit-learn), compared with a city × month baseline, linear regression and KNN, each with and without weather</td></tr>
+    <tr><td>Predicts</td><td>Tonight's clear-sky night light as a % difference from the city's previous 30 clear nights (capped at ±100)</td></tr>
+    <tr><td>Inputs</td><td>Rain and heat index over the 1 and 3 days before the night (never the same day), cloud share, season, city</td></tr>
+    <tr><td>Trained on</td><td>Jul 2022 to Dec 2023 · tested once on all of 2024</td></tr>
+    <tr><td>Performance</td><td id="card-perf">–</td></tr>
+    <tr><td>Intended use</td><td>Research and teaching: how weather relates to what a 1:30 AM satellite image sees</td></tr>
+    <tr><td>Not for</td><td>Detecting or confirming outages, ranking towns or utilities, sending repair crews, compensation decisions</td></tr>
+    <tr><td>Known failures</td><td>Sudden bright nights in faint towns (Damongo, 28 Aug 2024: predicted −15%, actual +98%); errors roughly double in the five faint capitals</td></tr>
+   </tbody></table>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Data card</h3>
+   <table class="card"><tbody>
+    <tr><td>Unit</td><td id="card-unit">One regional capital on one night · 16 capitals × 881 nights</td></tr>
+    <tr><td>Night lights</td><td>NASA Black Marble VNP46A2, Collection 2, BRDF-corrected and <i>not</i> gap-filled, via Google Earth Engine. Mean of the clear, good-quality land pixels in a 10 km circle around each capital's centre</td></tr>
+    <tr><td>Weather</td><td>NASA POWER daily rain, temperature and humidity via PyClimExtract (~50 km grid), cached as CSV</td></tr>
+    <tr><td>Ground truth</td><td>nLine GridWatch daily SAIDI for Accra districts, Jul 2022 to Aug 2024 (CC BY-NC 4.0)</td></tr>
+    <tr><td>Missing</td><td>34 dates with no image for any city; cloudy nights are flagged and left out of the models, never filled; rainy months lose the most</td></tr>
+    <tr><td>Privacy</td><td>Only district-day aggregates of GridWatch are used or published. Raw sensor files are never put on this site</td></tr>
+    <tr><td>Licences</td><td>NASA data are free to use with acknowledgement. GridWatch data: CC BY-NC 4.0, non-commercial use with attribution to nLine</td></tr>
+   </tbody></table>
+  </div>
+ </div>
+ <p class="cap">The full cards are in the notebook (summary section) and in MODEL_CARD.md and DATA_CARD.md in the project repository.</p>
+</section>
+
+<section class="ch" id="t-repro">
+ <div class="num">HOW I DID IT · 11</div><h2>AI use &amp; reproducing this</h2>
+ <div class="two prose" style="max-width:none">
+  <div>
+   <p><b>AI use.</b> I used Notion AI as a tutor and pair programmer: planning the structure, writing and testing helper code, drafting explanations and this website's layout. The question, hypotheses, data decisions, thresholds and conclusions are mine, and I checked every number against the notebook's own run. The full note is at the top of the notebook.</p>
+  </div>
+  <div>
+   <ol>
+    <li>One notebook, <code>notebooks/dumsor_from_space.ipynb</code>, runs top to bottom: night lights → weather → city-night table → checks → models → GridWatch → verdict.</li>
+    <li>It runs with Restart &amp; Run All from the bundled CSV caches. The Earth Engine and PyClimExtract downloads only run if a <code>REFRESH_</code> switch is set to <code>True</code>.</li>
+    <li>Its last cell rewrites this site's data (<code>docs/data.js</code>, <code>docs/results.js</code>) from the saved result tables.</li>
+   </ol>
+   <p class="links"><a data-link="notebook" href="#">Read the notebook</a><a data-link="video" href="#">Watch the video</a><a data-link="repo" href="#">GitHub repository</a></p>
+  </div>
+ </div>
+</section>
+
+<p class="cap" style="margin-top:60px">[1] Min (2019), <i>Measuring power outages in Ghana using satellite imagery</i>, IGC. [2] Shah et al. (2022), <i>The electricity scene from above: satellite data in Accra, Ghana</i>, Applied Energy.</p>
+</main>
+</div>
+<footer><span class="links">Data: <a href="https://blackmarble.gsfc.nasa.gov/">NASA Black Marble</a><a href="https://power.larc.nasa.gov/">NASA POWER</a><a href="https://nline.io/public-data/gridwatch">nLine GridWatch</a><a data-link="notebook" href="#">Notebook</a><a data-link="video" href="#">Video</a><a data-link="repo" href="#">GitHub</a></span><span>© 2026 Eyra Inez Anne-Marie Agbenu · Ashesi University · CS461 Data Science</span></footer>
+<script src="links.js"></script>
+<script src="data.js"></script>
+<script src="results.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
