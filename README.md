@@ -10,7 +10,6 @@
 
 [![Website](https://img.shields.io/badge/Website-live-2ea44f?style=for-the-badge)](https://marzafiee.github.io/dumsor-from-space/)
 [![Notebook](https://img.shields.io/badge/Notebook-Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white)](notebooks/dumsor_from_space.ipynb)
-[![Video](https://img.shields.io/badge/Video-Google_Drive-4285F4?style=for-the-badge)](#)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
