@@ -6,7 +6,7 @@
 
 **Eyra Inez Anne-Marie Agbenu** (47152026) · CS461 Data Science, Ashesi University · Instructor: Kwabena Bamfo · December 2026
 
-**Website:** https://YOUR-USERNAME.github.io/dumsor-from-space/ · **Video:** *(Google Drive link)* · **Notebook:** [`notebooks/dumsor_from_space.ipynb`](notebooks/dumsor_from_space.ipynb)
+**Website:** https://marzafiee.github.io/dumsor-from-space/ · **Video:** *(Google Drive link)* · **Notebook:** [`notebooks/dumsor_from_space.ipynb`](notebooks/dumsor_from_space.ipynb)
 
 ---
 
