@@ -1,6 +1,6 @@
 a,b,diff,lo,hi,share_a_better,nights,blocks,comparison
-Random Forest,"Random Forest, no weather",-0.43031233481955566,-0.7822832928826529,-0.0819206379652032,0.9915,2257,52,"Random Forest − Random Forest, no weather"
+Random Forest,"Random Forest, no weather",-0.4303123348195556,-0.7822832928826529,-0.08192063796520326,0.9915,2257,52,"Random Forest − Random Forest, no weather"
 MLR,"MLR, no weather",0.2336610513863534,-0.20242633118587128,0.6774187516988858,0.147,2257,52,"MLR − MLR, no weather"
-Random Forest,Baseline (city × month),-0.6847166839793983,-1.3368875526218622,-0.13155677394258058,0.9905,2257,52,Random Forest − Baseline (city × month)
+Random Forest,Baseline (city × month),-0.6847166839793984,-1.336887552621862,-0.13155677394258058,0.9905,2257,52,Random Forest − Baseline (city × month)
 KNN,Baseline (city × month),-0.20504953919878405,-0.8577127284520286,0.4076110337034535,0.75,2257,52,KNN − Baseline (city × month)
-Random Forest,MLR,-1.2040001251819412,-1.9184657046564568,-0.526164427823516,1.0,2257,52,Random Forest − MLR
+Random Forest,MLR,-1.2040001251819412,-1.9184657046564568,-0.5261644278235162,1.0,2257,52,Random Forest − MLR
