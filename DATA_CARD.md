@@ -42,9 +42,5 @@ Built to test whether heavy rain and heat stress are followed by dimming in Ghan
 - **Suitable:** studying associations between weather and measured night light; teaching time-aware validation and leakage control.
 - **Not suitable:** measuring outages, ranking places or utilities, or any decision about a single town or night.
 
-## Distribution and privacy
-- The repository is private. The public website shows only aggregates (effects, model scores, monthly means, correlations, hourly shares).
-- Raw GridWatch files are never copied to `docs/`. If the repository is ever made public, check the GridWatch licence terms and consider removing `data/raw/gridwatch/` first.
-
 ## Maintenance
 Rebuild everything with Restart & Run All. Set the `REFRESH_*` switches in the setup cell to re-download a source.
